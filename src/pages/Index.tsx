@@ -8,40 +8,66 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Vote, Users, Shield } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
 const Index = () => {
   const [studentId, setStudentId] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [adminCode, setAdminCode] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const handleStudentLogin = () => {
-    if (!studentId || !password) {
+  const handleStudentLogin = async () => {
+    if (!studentId) {
       toast({
         title: "Error",
-        description: "Please fill in all fields",
+        description: "Please enter your matric number",
         variant: "destructive"
       });
       return;
     }
 
-    // Mock authentication - in real app, this would validate against backend
-    if (studentId === "CSC/23/4383" && password === "student123") {
+    setIsLoading(true);
+    try {
+      // Check if student exists and is registered
+      const { data: student, error } = await supabase
+        .from('students')
+        .select('*')
+        .eq('matric_number', studentId.toUpperCase())
+        .single();
+
+      if (error || !student) {
+        toast({
+          title: "Access Denied",
+          description: "Matric number not found. Only registered students can access the voting portal.",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      // Store student info in localStorage for the session
       localStorage.setItem('userRole', 'student');
-      localStorage.setItem('studentId', studentId);
+      localStorage.setItem('studentId', student.matric_number);
+      localStorage.setItem('studentName', student.name);
+      localStorage.setItem('isEligible', student.is_eligible.toString());
+      localStorage.setItem('hasVoted', student.has_voted.toString());
+      
       navigate('/voter-dashboard');
       toast({
         title: "Login Successful",
-        description: "Welcome to the voting system!"
+        description: `Welcome ${student.name}!`
       });
-    } else {
+    } catch (error) {
+      console.error('Login error:', error);
       toast({
         title: "Login Failed",
-        description: "Invalid credentials",
+        description: "An error occurred. Please try again.",
         variant: "destructive"
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -74,19 +100,10 @@ const Index = () => {
   };
 
   const handleStudentRegister = () => {
-    if (!studentId || !email || !password) {
-      toast({
-        title: "Error",
-        description: "Please fill in all fields",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    // Mock registration
     toast({
-      title: "Registration Successful",
-      description: "Your account has been created and is pending approval."
+      title: "Registration Notice",
+      description: "Student registration is handled by administrators. Please contact the election committee to register.",
+      variant: "default"
     });
   };
 
@@ -139,80 +156,59 @@ const Index = () => {
               {/* Student Login */}
               <Card className="border-0 shadow-lg">
                 <CardHeader>
-                  <CardTitle className="text-xl">Student Login</CardTitle>
+                  <CardTitle className="text-xl">Student Access</CardTitle>
                   <CardDescription>
-                    Access your voting portal with your student credentials
+                    Enter your matric number to access the voting portal
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="student-id">Student ID</Label>
+                    <Label htmlFor="student-id">Matric Number</Label>
                     <Input
                       id="student-id"
                       placeholder="CSC/23/4383"
                       value={studentId}
                       onChange={(e) => setStudentId(e.target.value)}
+                      className="uppercase"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="student-password">Password</Label>
-                    <Input
-                      id="student-password"
-                      type="password"
-                      placeholder="Enter your password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                  </div>
-                  <Button onClick={handleStudentLogin} className="w-full bg-blue-600 hover:bg-blue-700">
-                    Login to Vote
+                  <Button 
+                    onClick={handleStudentLogin} 
+                    className="w-full bg-blue-600 hover:bg-blue-700"
+                    disabled={isLoading}
+                  >
+                    {isLoading ? 'Verifying...' : 'Access Voting Portal'}
                   </Button>
-                  <p className="text-xs text-center text-gray-500">
-                    Demo credentials: CSC/23/4383 / student123
-                  </p>
+                  <div className="bg-blue-50 p-3 rounded-lg">
+                    <p className="text-xs text-blue-700 text-center">
+                      <strong>Note:</strong> Only registered students can access the voting portal. 
+                      Your matric number must be in the election database.
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
 
-              {/* Student Registration */}
+              {/* Student Registration Info */}
               <Card className="border-0 shadow-lg">
                 <CardHeader>
-                  <CardTitle className="text-xl">Student Registration</CardTitle>
+                  <CardTitle className="text-xl">Not Registered?</CardTitle>
                   <CardDescription>
-                    Register for the first time with your student information
+                    Information about student registration process
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="reg-student-id">Student ID</Label>
-                    <Input
-                      id="reg-student-id"
-                      placeholder="CSC/23/4383"
-                      value={studentId}
-                      onChange={(e) => setStudentId(e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="reg-email">University Email</Label>
-                    <Input
-                      id="reg-email"
-                      type="email"
-                      placeholder="student@university.edu"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="reg-password">Password</Label>
-                    <Input
-                      id="reg-password"
-                      type="password"
-                      placeholder="Create a password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
+                  <div className="text-sm text-gray-600 space-y-2">
+                    <p>Student registration is managed by the election committee.</p>
+                    <p>To register for voting:</p>
+                    <ul className="list-disc list-inside ml-2 space-y-1">
+                      <li>Contact the student affairs office</li>
+                      <li>Provide your valid student ID</li>
+                      <li>Ensure your fees are up to date</li>
+                      <li>Wait for approval notification</li>
+                    </ul>
                   </div>
                   <Button onClick={handleStudentRegister} variant="outline" className="w-full">
-                    Register Account
+                    Contact Registration Office
                   </Button>
                 </CardContent>
               </Card>
@@ -287,9 +283,9 @@ const Index = () => {
             <div className="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
               <Users className="h-8 w-8 text-green-600" />
             </div>
-            <h3 className="text-lg font-semibold mb-2">Real-time Results</h3>
+            <h3 className="text-lg font-semibold mb-2">Registered Students Only</h3>
             <p className="text-gray-600">
-              Live vote counting and instant feedback on voting status
+              Only verified and registered students can participate in elections
             </p>
           </div>
           <div className="text-center">

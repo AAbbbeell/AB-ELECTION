@@ -4,19 +4,23 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Vote, User, Check } from 'lucide-react';
+import { Vote, User, Check, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import VotingInterface from '@/components/VotingInterface';
+import { supabase } from '@/integrations/supabase/client';
 
 const VoterDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [studentInfo, setStudentInfo] = useState({
     id: '',
-    name: 'SOYAMA ABEL EMEKU',
+    name: '',
+    department: '',
+    level: '',
     hasVoted: false,
-    eligibilityStatus: 'approved'
+    isEligible: false
   });
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const userRole = localStorage.getItem('userRole');
@@ -27,21 +31,106 @@ const VoterDashboard = () => {
       return;
     }
 
-    setStudentInfo(prev => ({
-      ...prev,
-      id: studentId
-    }));
+    // Load student info from localStorage initially
+    const studentName = localStorage.getItem('studentName') || '';
+    const isEligible = localStorage.getItem('isEligible') === 'true';
+    const hasVoted = localStorage.getItem('hasVoted') === 'true';
+
+    setStudentInfo({
+      id: studentId,
+      name: studentName,
+      department: '',
+      level: '',
+      hasVoted,
+      isEligible
+    });
+
+    // Fetch fresh data from database
+    fetchStudentData(studentId);
   }, [navigate]);
+
+  const fetchStudentData = async (matricNumber: string) => {
+    try {
+      const { data: student, error } = await supabase
+        .from('students')
+        .select('*')
+        .eq('matric_number', matricNumber)
+        .single();
+
+      if (error) throw error;
+
+      if (student) {
+        setStudentInfo({
+          id: student.matric_number,
+          name: student.name,
+          department: student.department,
+          level: student.level,
+          hasVoted: student.has_voted,
+          isEligible: student.is_eligible
+        });
+
+        // Update localStorage with fresh data
+        localStorage.setItem('hasVoted', student.has_voted.toString());
+        localStorage.setItem('isEligible', student.is_eligible.toString());
+      }
+    } catch (error) {
+      console.error('Error fetching student data:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load student information",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleVoteSubmitted = async () => {
+    try {
+      // Update the database to mark student as voted
+      const { error } = await supabase
+        .from('students')
+        .update({ has_voted: true })
+        .eq('matric_number', studentInfo.id);
+
+      if (error) throw error;
+
+      // Update local state
+      setStudentInfo(prev => ({ ...prev, hasVoted: true }));
+      localStorage.setItem('hasVoted', 'true');
+    } catch (error) {
+      console.error('Error updating vote status:', error);
+      toast({
+        title: "Warning",
+        description: "Vote recorded but status update failed",
+        variant: "destructive"
+      });
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem('userRole');
     localStorage.removeItem('studentId');
+    localStorage.removeItem('studentName');
+    localStorage.removeItem('isEligible');
+    localStorage.removeItem('hasVoted');
     navigate('/');
     toast({
       title: "Logged Out",
       description: "You have been successfully logged out."
     });
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading student information...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -78,48 +167,70 @@ const VoterDashboard = () => {
               <span>Voter Status</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-semibold">{studentInfo.name}</p>
-              <p className="text-gray-600">Student ID: {studentInfo.id}</p>
-            </div>
-            <div className="text-right space-y-2">
+          <CardContent className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <Badge 
-                  variant={studentInfo.eligibilityStatus === 'approved' ? 'default' : 'secondary'}
-                  className="bg-green-100 text-green-800"
-                >
-                  <Check className="h-3 w-3 mr-1" />
-                  Eligible to Vote
-                </Badge>
+                <p className="text-lg font-semibold">{studentInfo.name}</p>
+                <p className="text-gray-600">Matric Number: {studentInfo.id}</p>
+                {studentInfo.department && (
+                  <p className="text-gray-600">Department: {studentInfo.department}</p>
+                )}
+                {studentInfo.level && (
+                  <p className="text-gray-600">Level: {studentInfo.level}</p>
+                )}
               </div>
-              <div>
-                <Badge 
-                  variant={studentInfo.hasVoted ? 'default' : 'outline'}
-                  className={studentInfo.hasVoted ? 'bg-blue-100 text-blue-800' : ''}
-                >
-                  {studentInfo.hasVoted ? 'Vote Submitted' : 'Not Voted Yet'}
-                </Badge>
+              <div className="space-y-2">
+                <div>
+                  <Badge 
+                    variant={studentInfo.isEligible ? 'default' : 'secondary'}
+                    className={studentInfo.isEligible ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}
+                  >
+                    {studentInfo.isEligible ? (
+                      <>
+                        <Check className="h-3 w-3 mr-1" />
+                        Eligible to Vote
+                      </>
+                    ) : (
+                      <>
+                        <AlertCircle className="h-3 w-3 mr-1" />
+                        Pending Approval
+                      </>
+                    )}
+                  </Badge>
+                </div>
+                <div>
+                  <Badge 
+                    variant={studentInfo.hasVoted ? 'default' : 'outline'}
+                    className={studentInfo.hasVoted ? 'bg-blue-100 text-blue-800' : ''}
+                  >
+                    {studentInfo.hasVoted ? 'Vote Submitted' : 'Not Voted Yet'}
+                  </Badge>
+                </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
         {/* Voting Interface */}
-        {studentInfo.eligibilityStatus === 'approved' ? (
+        {studentInfo.isEligible ? (
           <VotingInterface 
             hasVoted={studentInfo.hasVoted}
-            onVoteSubmitted={() => setStudentInfo(prev => ({ ...prev, hasVoted: true }))}
+            onVoteSubmitted={handleVoteSubmitted}
           />
         ) : (
           <Card className="border-0 shadow-lg">
             <CardHeader>
-              <CardTitle className="text-center text-yellow-600">Pending Approval</CardTitle>
+              <CardTitle className="text-center text-yellow-600 flex items-center justify-center space-x-2">
+                <AlertCircle className="h-5 w-5" />
+                <span>Pending Approval</span>
+              </CardTitle>
             </CardHeader>
-            <CardContent className="text-center">
-              <p className="text-gray-600 mb-4">
-                Your voter registration is currently under review. 
-                Please check back later or contact the election committee.
+            <CardContent className="text-center space-y-4">
+              <p className="text-gray-600">
+                Your voter registration is currently under review by the election committee.
+              </p>
+              <p className="text-sm text-gray-500">
+                Please check back later or contact the student affairs office for more information.
               </p>
               <Badge variant="outline" className="text-yellow-600 border-yellow-600">
                 Awaiting Admin Approval

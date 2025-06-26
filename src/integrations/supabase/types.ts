@@ -9,7 +9,48 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      students: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          department: string
+          email: string | null
+          has_voted: boolean
+          id: string
+          is_eligible: boolean
+          level: string
+          matric_number: string
+          name: string
+          registered_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          department: string
+          email?: string | null
+          has_voted?: boolean
+          id?: string
+          is_eligible?: boolean
+          level: string
+          matric_number: string
+          name: string
+          registered_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          department?: string
+          email?: string | null
+          has_voted?: boolean
+          id?: string
+          is_eligible?: boolean
+          level?: string
+          matric_number?: string
+          name?: string
+          registered_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
