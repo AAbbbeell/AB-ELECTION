@@ -99,14 +99,6 @@ const Index = () => {
     }
   };
 
-  const handleStudentRegister = () => {
-    toast({
-      title: "Registration Notice",
-      description: "Student registration is handled by administrators. Please contact the election committee to register.",
-      variant: "default"
-    });
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       {/* Header */}
@@ -152,67 +144,39 @@ const Index = () => {
           </TabsList>
 
           <TabsContent value="student">
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Student Login */}
-              <Card className="border-0 shadow-lg">
-                <CardHeader>
-                  <CardTitle className="text-xl">Student Access</CardTitle>
-                  <CardDescription>
-                    Enter your matric number to access the voting portal
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="student-id">Matric Number</Label>
-                    <Input
-                      id="student-id"
-                      placeholder="CSC/23/4383"
-                      value={studentId}
-                      onChange={(e) => setStudentId(e.target.value)}
-                      className="uppercase"
-                    />
-                  </div>
-                  <Button 
-                    onClick={handleStudentLogin} 
-                    className="w-full bg-blue-600 hover:bg-blue-700"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? 'Verifying...' : 'Access Voting Portal'}
-                  </Button>
-                  <div className="bg-blue-50 p-3 rounded-lg">
-                    <p className="text-xs text-blue-700 text-center">
-                      <strong>Note:</strong> Only registered students can access the voting portal. 
-                      Your matric number must be in the election database.
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Student Registration Info */}
-              <Card className="border-0 shadow-lg">
-                <CardHeader>
-                  <CardTitle className="text-xl">Not Registered?</CardTitle>
-                  <CardDescription>
-                    Information about student registration process
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="text-sm text-gray-600 space-y-2">
-                    <p>Student registration is managed by the election committee.</p>
-                    <p>To register for voting:</p>
-                    <ul className="list-disc list-inside ml-2 space-y-1">
-                      <li>Contact the student affairs office</li>
-                      <li>Provide your valid student ID</li>
-                      <li>Ensure your fees are up to date</li>
-                      <li>Wait for approval notification</li>
-                    </ul>
-                  </div>
-                  <Button onClick={handleStudentRegister} variant="outline" className="w-full">
-                    Contact Registration Office
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
+            <Card className="border-0 shadow-lg max-w-md mx-auto">
+              <CardHeader>
+                <CardTitle className="text-xl">Student Access</CardTitle>
+                <CardDescription>
+                  Enter your matric number to access the voting portal
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="student-id">Matric Number</Label>
+                  <Input
+                    id="student-id"
+                    placeholder="CSC/23/4383"
+                    value={studentId}
+                    onChange={(e) => setStudentId(e.target.value)}
+                    className="uppercase"
+                  />
+                </div>
+                <Button 
+                  onClick={handleStudentLogin} 
+                  className="w-full bg-blue-600 hover:bg-blue-700"
+                  disabled={isLoading}
+                >
+                  {isLoading ? 'Verifying...' : 'Access Voting Portal'}
+                </Button>
+                <div className="bg-blue-50 p-3 rounded-lg">
+                  <p className="text-xs text-blue-700 text-center">
+                    <strong>Note:</strong> Only registered students can access the voting portal. 
+                    Your matric number must be in the election database.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="admin">
