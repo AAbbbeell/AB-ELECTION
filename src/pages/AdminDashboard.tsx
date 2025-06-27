@@ -10,16 +10,17 @@ import { useToast } from '@/hooks/use-toast';
 import CandidateManagement from '@/components/CandidateManagement';
 import VoterManagement from '@/components/VoterManagement';
 import ResultsView from '@/components/ResultsView';
+import { supabase } from '@/integrations/supabase/client';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [stats, setStats] = useState({
-    totalVoters: 15,
-    approvedVoters: 12,
-    pendingApproval: 3,
+    totalVoters: 0,
+    approvedVoters: 0,
+    pendingApproval: 0,
     totalCandidates: 8,
-    totalVotes: 5
+    totalVotes: 0
   });
 
   useEffect(() => {
@@ -28,7 +29,34 @@ const AdminDashboard = () => {
       navigate('/');
       return;
     }
+    
+    fetchStats();
   }, [navigate]);
+
+  const fetchStats = async () => {
+    try {
+      const { data: students, error } = await supabase
+        .from('students')
+        .select('*');
+
+      if (error) throw error;
+
+      const totalVoters = students?.length || 0;
+      const approvedVoters = students?.filter(s => s.is_eligible).length || 0;
+      const pendingApproval = students?.filter(s => !s.is_eligible).length || 0;
+      const totalVotes = students?.filter(s => s.has_voted).length || 0;
+
+      setStats({
+        totalVoters,
+        approvedVoters,
+        pendingApproval,
+        totalCandidates: 8, // Keep static for now
+        totalVotes
+      });
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem('userRole');
@@ -65,7 +93,7 @@ const AdminDashboard = () => {
         <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Voters</CardTitle>
+              <CardTitle className="text-sm font-medium">Total Students</CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -75,7 +103,7 @@ const AdminDashboard = () => {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Approved Voters</CardTitle>
+              <CardTitle className="text-sm font-medium">Eligible Voters</CardTitle>
               <Check className="h-4 w-4 text-green-600" />
             </CardHeader>
             <CardContent>
@@ -85,11 +113,11 @@ const AdminDashboard = () => {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Pending Approval</CardTitle>
-              <User className="h-4 w-4 text-yellow-600" />
+              <CardTitle className="text-sm font-medium">Not Eligible</CardTitle>
+              <User className="h-4 w-4 text-red-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-yellow-600">{stats.pendingApproval}</div>
+              <div className="text-2xl font-bold text-red-600">{stats.pendingApproval}</div>
             </CardContent>
           </Card>
 
@@ -117,7 +145,7 @@ const AdminDashboard = () => {
         {/* Main Content */}
         <Tabs defaultValue="voters" className="space-y-6">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="voters">Voter Management</TabsTrigger>
+            <TabsTrigger value="voters">Student Management</TabsTrigger>
             <TabsTrigger value="candidates">Candidate Management</TabsTrigger>
             <TabsTrigger value="results">Results & Analytics</TabsTrigger>
           </TabsList>
