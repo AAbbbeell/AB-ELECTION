@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Vote, Check, User } from 'lucide-react';
+import { Vote, Check, User, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface VotingInterfaceProps {
@@ -56,26 +56,45 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
     }));
   };
 
+  const handleSkipPosition = (position: string) => {
+    setVotes(prev => ({
+      ...prev,
+      [position]: 'SKIP'
+    }));
+  };
+
   const handleSubmitVotes = () => {
-    // Check if all positions have been voted for
-    const allPositionsVoted = positions.every(pos => votes[pos.key as keyof typeof votes]);
+    // Check if at least one position has been voted for
+    const votedPositions = positions.filter(pos => {
+      const vote = votes[pos.key as keyof typeof votes];
+      return vote && vote !== 'SKIP';
+    });
     
-    if (!allPositionsVoted) {
+    if (votedPositions.length === 0) {
       toast({
-        title: "Incomplete Ballot",
-        description: "Please vote for all positions before submitting.",
+        title: "No Votes Cast",
+        description: "Please vote for at least one position or skip all positions to submit a blank ballot.",
         variant: "destructive"
       });
       return;
     }
 
-    // Mock vote submission
-    console.log('Votes submitted:', votes);
+    // Count skipped and voted positions
+    const skippedCount = positions.filter(pos => votes[pos.key as keyof typeof votes] === 'SKIP').length;
+    const votedCount = votedPositions.length;
+    const unselectedCount = positions.length - skippedCount - votedCount;
+
+    console.log('Votes submitted:', {
+      votes,
+      votedPositions: votedCount,
+      skippedPositions: skippedCount,
+      unselectedPositions: unselectedCount
+    });
     
     onVoteSubmitted();
     toast({
       title: "Vote Submitted Successfully!",
-      description: "Your vote has been recorded. Thank you for participating in the election."
+      description: `You voted for ${votedCount} position(s) and skipped ${skippedCount + unselectedCount} position(s). Thank you for participating!`
     });
   };
 
@@ -115,40 +134,83 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
             <span>Cast Your Vote</span>
           </CardTitle>
           <CardDescription>
-            Vote for each position. You can only vote once, so please review your choices carefully.
+            Vote for candidates you support. You can skip positions you don't want to vote for.
           </CardDescription>
         </CardHeader>
+        <CardContent>
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="flex items-start space-x-2">
+              <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium text-blue-800">Optional Voting</p>
+                <p className="text-sm text-blue-700">
+                  You are not required to vote for every position. You can skip positions you're not interested in by clicking "Skip this position" or simply leave them unselected.
+                </p>
+              </div>
+            </div>
+          </div>
+        </CardContent>
       </Card>
 
       {positions.map((position) => (
         <Card key={position.key} className="border-0 shadow-lg">
           <CardHeader>
-            <CardTitle className="text-lg">{position.title}</CardTitle>
-            <CardDescription>{position.description}</CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-lg">{position.title}</CardTitle>
+                <CardDescription>{position.description}</CardDescription>
+              </div>
+              <div className="flex items-center space-x-2">
+                {votes[position.key as keyof typeof votes] === 'SKIP' && (
+                  <Badge variant="outline" className="text-orange-600 border-orange-600">
+                    Skipped
+                  </Badge>
+                )}
+                {votes[position.key as keyof typeof votes] && votes[position.key as keyof typeof votes] !== 'SKIP' && (
+                  <Badge className="bg-green-100 text-green-800">
+                    Vote Cast
+                  </Badge>
+                )}
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
-            <RadioGroup
-              value={votes[position.key as keyof typeof votes]}
-              onValueChange={(value) => handleVoteChange(position.key, value)}
-            >
-              <div className="grid gap-4">
-                {candidates[position.key as keyof typeof candidates].map((candidate) => (
-                  <div key={candidate.id} className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-                    <RadioGroupItem value={candidate.id} id={candidate.id} className="mt-1" />
-                    <Label htmlFor={candidate.id} className="flex-1 cursor-pointer">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <p className="font-medium text-gray-900">{candidate.name}</p>
-                          <p className="text-sm text-gray-600">{candidate.department}</p>
-                          <p className="text-sm text-gray-700 mt-1">{candidate.manifesto}</p>
+            <div className="space-y-4">
+              <RadioGroup
+                value={votes[position.key as keyof typeof votes]}
+                onValueChange={(value) => handleVoteChange(position.key, value)}
+              >
+                <div className="grid gap-4">
+                  {candidates[position.key as keyof typeof candidates].map((candidate) => (
+                    <div key={candidate.id} className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                      <RadioGroupItem value={candidate.id} id={candidate.id} className="mt-1" />
+                      <Label htmlFor={candidate.id} className="flex-1 cursor-pointer">
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <p className="font-medium text-gray-900">{candidate.name}</p>
+                            <p className="text-sm text-gray-600">{candidate.department}</p>
+                            <p className="text-sm text-gray-700 mt-1">{candidate.manifesto}</p>
+                          </div>
+                          <User className="h-8 w-8 text-gray-400" />
                         </div>
-                        <User className="h-8 w-8 text-gray-400" />
-                      </div>
-                    </Label>
-                  </div>
-                ))}
+                      </Label>
+                    </div>
+                  ))}
+                </div>
+              </RadioGroup>
+              
+              {/* Skip Option */}
+              <div className="pt-2 border-t">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleSkipPosition(position.key)}
+                  className="text-orange-600 border-orange-300 hover:bg-orange-50"
+                >
+                  Skip this position
+                </Button>
               </div>
-            </RadioGroup>
+            </div>
           </CardContent>
         </Card>
       ))}
@@ -157,7 +219,7 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
         <CardContent className="pt-6">
           <div className="text-center">
             <p className="text-sm text-gray-600 mb-4">
-              Review your choices and submit your vote. This action cannot be undone.
+              Review your choices and submit your vote. You can vote for some positions and skip others.
             </p>
             <Button 
               onClick={handleSubmitVotes}
