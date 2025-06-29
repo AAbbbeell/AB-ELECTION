@@ -19,7 +19,7 @@ const AdminDashboard = () => {
     totalVoters: 0,
     approvedVoters: 0,
     pendingApproval: 0,
-    totalCandidates: 8,
+    totalCandidates: 0,
     totalVotes: 0
   });
 
@@ -35,22 +35,31 @@ const AdminDashboard = () => {
 
   const fetchStats = async () => {
     try {
-      const { data: students, error } = await supabase
+      // Fetch students data
+      const { data: students, error: studentsError } = await supabase
         .from('students')
         .select('*');
 
-      if (error) throw error;
+      if (studentsError) throw studentsError;
+
+      // Fetch candidates data
+      const { data: candidates, error: candidatesError } = await supabase
+        .from('candidates')
+        .select('*');
+
+      if (candidatesError) throw candidatesError;
 
       const totalVoters = students?.length || 0;
       const approvedVoters = students?.filter(s => s.is_eligible).length || 0;
       const pendingApproval = students?.filter(s => !s.is_eligible).length || 0;
       const totalVotes = students?.filter(s => s.has_voted).length || 0;
+      const totalCandidates = candidates?.length || 0;
 
       setStats({
         totalVoters,
         approvedVoters,
         pendingApproval,
-        totalCandidates: 8, // Keep static for now
+        totalCandidates,
         totalVotes
       });
     } catch (error) {
