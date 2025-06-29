@@ -11,8 +11,8 @@ interface CandidateTableProps {
   candidates: Candidate[];
   searchTerm: string;
   onSearchChange: (term: string) => void;
-  onStatusChange: (candidateId: number, newStatus: 'approved' | 'rejected') => void;
-  onDeleteCandidate: (candidateId: number) => void;
+  onStatusChange: (candidateId: string, newStatus: 'approved' | 'rejected') => void;
+  onDeleteCandidate: (candidateId: string) => void;
 }
 
 const CandidateTable = ({ 
@@ -44,21 +44,14 @@ const CandidateTable = ({
     }
   };
 
-  const handleStatusChange = (candidateId: number, newStatus: 'approved' | 'rejected') => {
+  const handleStatusChange = (candidateId: string, newStatus: 'approved' | 'rejected') => {
     onStatusChange(candidateId, newStatus);
-    toast({
-      title: "Status Updated",
-      description: `Candidate has been ${newStatus}.`,
-      variant: newStatus === 'approved' ? 'default' : 'destructive'
-    });
   };
 
-  const handleDeleteCandidate = (candidateId: number) => {
-    onDeleteCandidate(candidateId);
-    toast({
-      title: "Candidate Removed",
-      description: "Candidate has been removed from the election."
-    });
+  const handleDeleteCandidate = (candidateId: string) => {
+    if (window.confirm('Are you sure you want to delete this candidate? This action cannot be undone.')) {
+      onDeleteCandidate(candidateId);
+    }
   };
 
   return (
@@ -113,6 +106,24 @@ const CandidateTable = ({
                           Reject
                         </Button>
                       </>
+                    )}
+                    {candidate.status === 'approved' && (
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleStatusChange(candidate.id, 'rejected')}
+                      >
+                        Reject
+                      </Button>
+                    )}
+                    {candidate.status === 'rejected' && (
+                      <Button
+                        size="sm"
+                        onClick={() => handleStatusChange(candidate.id, 'approved')}
+                        className="bg-green-600 hover:bg-green-700"
+                      >
+                        Approve
+                      </Button>
                     )}
                     <Button
                       size="sm"

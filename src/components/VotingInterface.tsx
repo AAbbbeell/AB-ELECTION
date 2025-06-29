@@ -1,5 +1,4 @@
-
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -7,6 +6,8 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Vote, Check, User, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { Candidate } from '@/types/candidate';
 
 interface VotingInterfaceProps {
   hasVoted: boolean;
@@ -15,36 +16,63 @@ interface VotingInterfaceProps {
 
 const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) => {
   const { toast } = useToast();
+  const [candidates, setCandidates] = useState<{ [key: string]: Candidate[] }>({});
   const [votes, setVotes] = useState({
     president: '',
     vicePresident: '',
     secretary: '',
     treasurer: ''
   });
+  const [isLoading, setIsLoading] = useState(true);
 
-  const candidates = {
-    president: [
-      { id: 'p1', name: 'John Smith', department: 'Computer Science', manifesto: 'Digital transformation for all students' },
-      { id: 'p2', name: 'Sarah Johnson', department: 'Engineering', manifesto: 'Infrastructure and student welfare' },
-      { id: 'p3', name: 'Michael Brown', department: 'Business Admin', manifesto: 'Economic empowerment and innovation' }
-    ],
-    vicePresident: [
-      { id: 'vp1', name: 'Emily Davis', department: 'Medicine', manifesto: 'Health and wellness programs' },
-      { id: 'vp2', name: 'David Wilson', department: 'Law', manifesto: 'Student rights and advocacy' }
-    ],
-    secretary: [
-      { id: 's1', name: 'Lisa Chen', department: 'Communications', manifesto: 'Transparent communication systems' },
-      { id: 's2', name: 'Robert Garcia', department: 'Education', manifesto: 'Academic excellence initiatives' }
-    ],
-    treasurer: [
-      { id: 't1', name: 'Maria Rodriguez', department: 'Economics', manifesto: 'Financial transparency and accountability' },
-      { id: 't2', name: 'James Taylor', department: 'Accounting', manifesto: 'Smart budget allocation and savings' }
-    ]
+  useEffect(() => {
+    loadCandidates();
+  }, []);
+
+  const loadCandidates = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('candidates')
+        .select('*')
+        .eq('status', 'approved')
+        .order('name');
+
+      if (error) throw error;
+
+      // Group candidates by position
+      const groupedCandidates = (data || []).reduce((acc, candidate) => {
+        const positionKey = candidate.position.toLowerCase().replace(' ', '');
+        if (!acc[positionKey]) {
+          acc[positionKey] = [];
+        }
+        acc[positionKey].push({
+          id: candidate.id,
+          name: candidate.name,
+          studentId: candidate.student_id,
+          position: candidate.position,
+          department: candidate.department,
+          manifesto: candidate.manifesto || '',
+          status: candidate.status as 'approved' | 'pending' | 'rejected'
+        });
+        return acc;
+      }, {} as { [key: string]: Candidate[] });
+
+      setCandidates(groupedCandidates);
+    } catch (error) {
+      console.error('Error loading candidates:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load candidates",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const positions = [
     { key: 'president', title: 'President', description: 'Lead the student government and represent all students' },
-    { key: 'vicePresident', title: 'Vice President', description: 'Support the president and lead special initiatives' },
+    { key: 'vicepresident', title: 'Vice President', description: 'Support the president and lead special initiatives' },
     { key: 'secretary', title: 'Secretary', description: 'Manage communications and record keeping' },
     { key: 'treasurer', title: 'Treasurer', description: 'Oversee financial matters and budget allocation' }
   ];
@@ -97,6 +125,16 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
       description: `You voted for ${votedCount} position(s) and skipped ${skippedCount + unselectedCount} position(s). Thank you for participating!`
     });
   };
+
+  if (isLoading) {
+    return (
+      <Card className="border-0 shadow-lg">
+        <CardContent className="p-6">
+          <div className="text-center">Loading candidates...</div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (hasVoted) {
     return (
@@ -152,68 +190,78 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
         </CardContent>
       </Card>
 
-      {positions.map((position) => (
-        <Card key={position.key} className="border-0 shadow-lg">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-lg">{position.title}</CardTitle>
-                <CardDescription>{position.description}</CardDescription>
-              </div>
-              <div className="flex items-center space-x-2">
-                {votes[position.key as keyof typeof votes] === 'SKIP' && (
-                  <Badge variant="outline" className="text-orange-600 border-orange-600">
-                    Skipped
-                  </Badge>
-                )}
-                {votes[position.key as keyof typeof votes] && votes[position.key as keyof typeof votes] !== 'SKIP' && (
-                  <Badge className="bg-green-100 text-green-800">
-                    Vote Cast
-                  </Badge>
-                )}
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <RadioGroup
-                value={votes[position.key as keyof typeof votes]}
-                onValueChange={(value) => handleVoteChange(position.key, value)}
-              >
-                <div className="grid gap-4">
-                  {candidates[position.key as keyof typeof candidates].map((candidate) => (
-                    <div key={candidate.id} className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-                      <RadioGroupItem value={candidate.id} id={candidate.id} className="mt-1" />
-                      <Label htmlFor={candidate.id} className="flex-1 cursor-pointer">
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <p className="font-medium text-gray-900">{candidate.name}</p>
-                            <p className="text-sm text-gray-600">{candidate.department}</p>
-                            <p className="text-sm text-gray-700 mt-1">{candidate.manifesto}</p>
-                          </div>
-                          <User className="h-8 w-8 text-gray-400" />
-                        </div>
-                      </Label>
-                    </div>
-                  ))}
+      {positions.map((position) => {
+        const positionCandidates = candidates[position.key] || [];
+        
+        return (
+          <Card key={position.key} className="border-0 shadow-lg">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-lg">{position.title}</CardTitle>
+                  <CardDescription>{position.description}</CardDescription>
                 </div>
-              </RadioGroup>
-              
-              {/* Skip Option */}
-              <div className="pt-2 border-t">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleSkipPosition(position.key)}
-                  className="text-orange-600 border-orange-300 hover:bg-orange-50"
-                >
-                  Skip this position
-                </Button>
+                <div className="flex items-center space-x-2">
+                  {votes[position.key as keyof typeof votes] === 'SKIP' && (
+                    <Badge variant="outline" className="text-orange-600 border-orange-600">
+                      Skipped
+                    </Badge>
+                  )}
+                  {votes[position.key as keyof typeof votes] && votes[position.key as keyof typeof votes] !== 'SKIP' && (
+                    <Badge className="bg-green-100 text-green-800">
+                      Vote Cast
+                    </Badge>
+                  )}
+                </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+            </CardHeader>
+            <CardContent>
+              {positionCandidates.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  No approved candidates for this position
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <RadioGroup
+                    value={votes[position.key as keyof typeof votes]}
+                    onValueChange={(value) => handleVoteChange(position.key, value)}
+                  >
+                    <div className="grid gap-4">
+                      {positionCandidates.map((candidate) => (
+                        <div key={candidate.id} className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                          <RadioGroupItem value={candidate.id} id={candidate.id} className="mt-1" />
+                          <Label htmlFor={candidate.id} className="flex-1 cursor-pointer">
+                            <div className="flex items-start justify-between">
+                              <div>
+                                <p className="font-medium text-gray-900">{candidate.name}</p>
+                                <p className="text-sm text-gray-600">{candidate.department}</p>
+                                <p className="text-sm text-gray-700 mt-1">{candidate.manifesto}</p>
+                              </div>
+                              <User className="h-8 w-8 text-gray-400" />
+                            </div>
+                          </Label>
+                        </div>
+                      ))}
+                    </div>
+                  </RadioGroup>
+                  
+                  {/* Skip Option */}
+                  <div className="pt-2 border-t">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleSkipPosition(position.key)}
+                      className="text-orange-600 border-orange-300 hover:bg-orange-50"
+                    >
+                      Skip this position
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        );
+      })}
 
       <Card className="border-0 shadow-lg bg-blue-50">
         <CardContent className="pt-6">
