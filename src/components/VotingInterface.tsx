@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,6 +25,7 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
     treasurer: ''
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     loadCandidates();
@@ -91,7 +93,7 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
     }));
   };
 
-  const handleSubmitVotes = () => {
+  const handleSubmitVotes = async () => {
     // Check if at least one position has been voted for
     const votedPositions = positions.filter(pos => {
       const vote = votes[pos.key as keyof typeof votes];
@@ -107,23 +109,72 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
       return;
     }
 
-    // Count skipped and voted positions
-    const skippedCount = positions.filter(pos => votes[pos.key as keyof typeof votes] === 'SKIP').length;
-    const votedCount = votedPositions.length;
-    const unselectedCount = positions.length - skippedCount - votedCount;
-
-    console.log('Votes submitted:', {
-      votes,
-      votedPositions: votedCount,
-      skippedPositions: skippedCount,
-      unselectedPositions: unselectedCount
-    });
+    setIsSubmitting(true);
     
-    onVoteSubmitted();
-    toast({
-      title: "Vote Submitted Successfully!",
-      description: `You voted for ${votedCount} position(s) and skipped ${skippedCount + unselectedCount} position(s). Thank you for participating!`
-    });
+    try {
+      const studentId = localStorage.getItem('studentId');
+      if (!studentId) {
+        throw new Error('Student ID not found');
+      }
+
+      // Get student's database ID
+      const { data: studentData, error: studentError } = await supabase
+        .from('students')
+        .select('id')
+        .eq('matric_number', studentId)
+        .single();
+
+      if (studentError) throw studentError;
+
+      // Insert votes into database
+      const votesToInsert = [];
+      
+      for (const position of positions) {
+        const voteValue = votes[position.key as keyof typeof votes];
+        if (voteValue && voteValue !== 'SKIP') {
+          votesToInsert.push({
+            voter_id: studentData.id,
+            candidate_id: voteValue,
+            position: position.title
+          });
+        }
+      }
+
+      if (votesToInsert.length > 0) {
+        const { error: insertError } = await supabase
+          .from('votes')
+          .insert(votesToInsert);
+
+        if (insertError) throw insertError;
+      }
+
+      // Count skipped and voted positions
+      const skippedCount = positions.filter(pos => votes[pos.key as keyof typeof votes] === 'SKIP').length;
+      const votedCount = votedPositions.length;
+      const unselectedCount = positions.length - skippedCount - votedCount;
+
+      console.log('Votes submitted:', {
+        votes,
+        votedPositions: votedCount,
+        skippedPositions: skippedCount,
+        unselectedPositions: unselectedCount
+      });
+      
+      onVoteSubmitted();
+      toast({
+        title: "Vote Submitted Successfully!",
+        description: `You voted for ${votedCount} position(s) and skipped ${skippedCount + unselectedCount} position(s). Thank you for participating!`
+      });
+    } catch (error) {
+      console.error('Error submitting votes:', error);
+      toast({
+        title: "Error",
+        description: "Failed to submit votes. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (isLoading) {
@@ -271,11 +322,12 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
             </p>
             <Button 
               onClick={handleSubmitVotes}
+              disabled={isSubmitting}
               className="bg-blue-600 hover:bg-blue-700 px-8 py-3 text-lg"
               size="lg"
             >
               <Vote className="h-5 w-5 mr-2" />
-              Submit My Vote
+              {isSubmitting ? 'Submitting...' : 'Submit My Vote'}
             </Button>
           </div>
         </CardContent>
