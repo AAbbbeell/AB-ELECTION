@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import CandidateManagement from '@/components/CandidateManagement';
 import VoterManagement from '@/components/VoterManagement';
 import ResultsView from '@/components/ResultsView';
+import VoteManagement from '@/components/VoteManagement';
 import { supabase } from '@/integrations/supabase/client';
 
 const AdminDashboard = () => {
@@ -49,11 +50,18 @@ const AdminDashboard = () => {
 
       if (candidatesError) throw candidatesError;
 
+      // Fetch votes data
+      const { data: votes, error: votesError } = await supabase
+        .from('votes')
+        .select('*');
+
+      if (votesError) throw votesError;
+
       const totalVoters = students?.length || 0;
       const approvedVoters = students?.filter(s => s.is_eligible).length || 0;
       const pendingApproval = students?.filter(s => !s.is_eligible).length || 0;
-      const totalVotes = students?.filter(s => s.has_voted).length || 0;
       const totalCandidates = candidates?.length || 0;
+      const totalVotes = votes?.length || 0;
 
       setStats({
         totalVoters,
@@ -153,9 +161,10 @@ const AdminDashboard = () => {
 
         {/* Main Content */}
         <Tabs defaultValue="voters" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="voters">Student Management</TabsTrigger>
             <TabsTrigger value="candidates">Candidate Management</TabsTrigger>
+            <TabsTrigger value="votes">Vote Management</TabsTrigger>
             <TabsTrigger value="results">Results & Analytics</TabsTrigger>
           </TabsList>
 
@@ -165,6 +174,10 @@ const AdminDashboard = () => {
 
           <TabsContent value="candidates">
             <CandidateManagement />
+          </TabsContent>
+
+          <TabsContent value="votes">
+            <VoteManagement />
           </TabsContent>
 
           <TabsContent value="results">

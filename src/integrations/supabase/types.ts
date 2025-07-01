@@ -87,6 +87,48 @@ export type Database = {
         }
         Relationships: []
       }
+      votes: {
+        Row: {
+          candidate_id: string
+          created_by: string | null
+          id: string
+          position: string
+          voted_at: string
+          voter_id: string
+        }
+        Insert: {
+          candidate_id: string
+          created_by?: string | null
+          id?: string
+          position: string
+          voted_at?: string
+          voter_id: string
+        }
+        Update: {
+          candidate_id?: string
+          created_by?: string | null
+          id?: string
+          position?: string
+          voted_at?: string
+          voter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_voter_id_fkey"
+            columns: ["voter_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

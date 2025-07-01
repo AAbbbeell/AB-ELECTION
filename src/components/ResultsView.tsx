@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -56,6 +55,13 @@ const ResultsView = () => {
 
       if (candidatesError) throw candidatesError;
 
+      // Fetch actual votes data
+      const { data: votes, error: votesError } = await supabase
+        .from('votes')
+        .select('candidate_id');
+
+      if (votesError) throw votesError;
+
       // Calculate election statistics
       const totalRegistered = students?.filter(s => s.is_eligible).length || 0;
       const totalVoted = students?.filter(s => s.has_voted).length || 0;
@@ -69,18 +75,28 @@ const ResultsView = () => {
         totalCandidates
       });
 
-      // Process candidate results (mock vote distribution for now since we don't have actual votes table)
+      // Calculate actual vote counts for each candidate
+      const voteCounts = votes?.reduce((acc, vote) => {
+        acc[vote.candidate_id] = (acc[vote.candidate_id] || 0) + 1;
+        return acc;
+      }, {} as { [key: string]: number }) || {};
+
+      // Process candidate results with real vote data
       const results: CandidateResult[] = (candidates || []).map(candidate => {
-        // Mock vote calculation - in a real system, this would come from a votes table
-        const mockVotes = Math.floor(Math.random() * Math.min(totalVoted, 10)) + 1;
-        const percentage = totalVoted > 0 ? Math.round((mockVotes / totalVoted) * 100) : 0;
+        const voteCount = voteCounts[candidate.id] || 0;
+        const totalVotesForPosition = Object.entries(voteCounts).reduce((sum, [candidateId, count]) => {
+          const candidatePosition = candidates?.find(c => c.id === candidateId)?.position;
+          return candidatePosition === candidate.position ? sum + count : sum;
+        }, 0);
+        
+        const percentage = totalVotesForPosition > 0 ? Math.round((voteCount / totalVotesForPosition) * 100) : 0;
         
         return {
           id: candidate.id,
           name: candidate.name,
           position: candidate.position,
           department: candidate.department,
-          votes: mockVotes,
+          votes: voteCount,
           percentage
         };
       });
@@ -275,7 +291,7 @@ const ResultsView = () => {
             <Vote className="h-12 w-12 text-blue-600 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-blue-900 mb-2">Election Status: Active</h3>
             <p className="text-blue-700">
-              Results are updated in real-time based on candidate and voter data. 
+              Results are updated in real-time based on actual vote data. 
               {electionStats.totalCandidates > 0 
                 ? `Currently showing ${electionStats.totalCandidates} approved candidates across all positions.`
                 : 'No candidates have been approved yet.'
