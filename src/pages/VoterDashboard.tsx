@@ -31,20 +31,6 @@ const VoterDashboard = () => {
       return;
     }
 
-    // Load student info from localStorage initially
-    const studentName = localStorage.getItem('studentName') || '';
-    const isEligible = localStorage.getItem('isEligible') === 'true';
-    const hasVoted = localStorage.getItem('hasVoted') === 'true';
-
-    setStudentInfo({
-      id: studentId,
-      name: studentName,
-      department: '',
-      level: '',
-      hasVoted,
-      isEligible
-    });
-
     // Fetch fresh data from database
     fetchStudentData(studentId);
   }, [navigate]);
@@ -72,6 +58,7 @@ const VoterDashboard = () => {
         // Update localStorage with fresh data
         localStorage.setItem('hasVoted', student.has_voted.toString());
         localStorage.setItem('isEligible', student.is_eligible.toString());
+        localStorage.setItem('studentName', student.name);
       }
     } catch (error) {
       console.error('Error fetching student data:', error);
@@ -95,9 +82,17 @@ const VoterDashboard = () => {
 
       if (error) throw error;
 
-      // Update local state
+      // Update local state and localStorage immediately
       setStudentInfo(prev => ({ ...prev, hasVoted: true }));
       localStorage.setItem('hasVoted', 'true');
+      
+      // Refresh data from database to ensure sync
+      await fetchStudentData(studentInfo.id);
+      
+      toast({
+        title: "Vote Submitted",
+        description: "Your vote has been recorded successfully!",
+      });
     } catch (error) {
       console.error('Error updating vote status:', error);
       toast({
@@ -150,7 +145,18 @@ const VoterDashboard = () => {
                 <p className="text-sm font-medium text-gray-700">{studentInfo.name}</p>
                 <p className="text-xs text-gray-500">{studentInfo.id}</p>
               </div>
-              <Button onClick={handleLogout} variant="outline" size="sm">
+              <Button onClick={() => {
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('studentId');
+                localStorage.removeItem('studentName');
+                localStorage.removeItem('isEligible');
+                localStorage.removeItem('hasVoted');
+                navigate('/');
+                toast({
+                  title: "Logged Out",
+                  description: "You have been successfully logged out."
+                });
+              }} variant="outline" size="sm">
                 Logout
               </Button>
             </div>

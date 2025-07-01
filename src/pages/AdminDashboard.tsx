@@ -23,6 +23,7 @@ const AdminDashboard = () => {
     totalCandidates: 0,
     totalVotes: 0
   });
+  const [activeTab, setActiveTab] = useState('voters');
 
   useEffect(() => {
     const userRole = localStorage.getItem('userRole');
@@ -33,6 +34,11 @@ const AdminDashboard = () => {
     
     fetchStats();
   }, [navigate]);
+
+  // Refresh stats when tab changes
+  useEffect(() => {
+    fetchStats();
+  }, [activeTab]);
 
   const fetchStats = async () => {
     try {
@@ -160,7 +166,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Main Content */}
-        <Tabs defaultValue="voters" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="voters">Student Management</TabsTrigger>
             <TabsTrigger value="candidates">Candidate Management</TabsTrigger>
