@@ -6,7 +6,7 @@ import { Candidate } from '@/types/candidate';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import CandidateOverview from '@/components/candidate/CandidateOverview';
-import AddCandidateDialog from '@/components/candidate/AddCandidateDialog';
+
 import CandidateTable from '@/components/candidate/CandidateTable';
 
 const CandidateManagement = () => {
@@ -53,37 +53,6 @@ const CandidateManagement = () => {
     }
   };
 
-  const handleAddCandidate = async (newCandidateData: Omit<Candidate, 'id' | 'status'>) => {
-    try {
-      const { error } = await supabase
-        .from('candidates')
-        .insert([{
-          name: newCandidateData.name,
-          student_id: newCandidateData.studentId,
-          position: newCandidateData.position,
-          department: newCandidateData.department,
-          manifesto: newCandidateData.manifesto,
-          status: 'approved' // Auto-approve admin added candidates
-        }]);
-
-      if (error) throw error;
-
-      toast({
-        title: "Candidate Added",
-        description: "New candidate has been successfully added to the database."
-      });
-
-      // Reload candidates to reflect the new addition
-      loadCandidates();
-    } catch (error) {
-      console.error('Error adding candidate:', error);
-      toast({
-        title: "Error",
-        description: "Failed to add candidate to database",
-        variant: "destructive"
-      });
-    }
-  };
 
   const handleStatusChange = async (candidateId: string, newStatus: 'approved' | 'rejected') => {
     try {
@@ -163,7 +132,6 @@ const CandidateManagement = () => {
               <User className="h-5 w-5" />
               <span>Candidate Management</span>
             </div>
-            <AddCandidateDialog onAddCandidate={handleAddCandidate} />
           </CardTitle>
           <CardDescription>
             Manage candidates for all election positions
