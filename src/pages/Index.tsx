@@ -114,7 +114,7 @@ const Index = () => {
             </div>
             <div className="text-right">
               <p className="text-sm font-medium text-gray-700">Developed by</p>
-              <p className="text-xs text-gray-500">SOYAMA ABEL EMEKU (CSC/23/4383)</p>
+              <p className="text-xs text-gray-500">SOYAMA ABEL EMEKU</p>
             </div>
           </div>
         </div>
