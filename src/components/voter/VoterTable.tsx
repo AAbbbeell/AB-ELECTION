@@ -1,4 +1,5 @@
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -24,8 +25,10 @@ interface VoterTableProps {
 
 export const VoterTable = ({ voters, onVoterUpdated }: VoterTableProps) => {
   const { toast } = useToast();
+  const [updatingVoter, setUpdatingVoter] = useState<string | null>(null);
 
   const handleStatusChange = async (voterId: string, newStatus: 'approved' | 'rejected') => {
+    setUpdatingVoter(voterId);
     try {
       const { error } = await supabase
         .from('students')
@@ -51,6 +54,8 @@ export const VoterTable = ({ voters, onVoterUpdated }: VoterTableProps) => {
         description: "Failed to update student status",
         variant: "destructive"
       });
+    } finally {
+      setUpdatingVoter(null);
     }
   };
 
@@ -97,9 +102,10 @@ export const VoterTable = ({ voters, onVoterUpdated }: VoterTableProps) => {
                     <Button
                       size="sm"
                       onClick={() => handleStatusChange(voter.matric_number, 'approved')}
+                      disabled={updatingVoter === voter.matric_number}
                       className="bg-green-600 hover:bg-green-700"
                     >
-                      Enable
+                      {updatingVoter === voter.matric_number ? 'Enabling...' : 'Enable'}
                     </Button>
                   )}
                   {voter.is_eligible && (
@@ -107,8 +113,9 @@ export const VoterTable = ({ voters, onVoterUpdated }: VoterTableProps) => {
                       size="sm"
                       variant="outline"
                       onClick={() => handleStatusChange(voter.matric_number, 'rejected')}
+                      disabled={updatingVoter === voter.matric_number}
                     >
-                      Disable
+                      {updatingVoter === voter.matric_number ? 'Disabling...' : 'Disable'}
                     </Button>
                   )}
                 </div>
