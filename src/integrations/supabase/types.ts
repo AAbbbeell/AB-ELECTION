@@ -56,7 +56,6 @@ export type Database = {
           approved_by: string | null
           department: string
           email: string | null
-          has_voted: boolean
           id: string
           is_eligible: boolean
           level: string
@@ -69,7 +68,6 @@ export type Database = {
           approved_by?: string | null
           department: string
           email?: string | null
-          has_voted?: boolean
           id?: string
           is_eligible?: boolean
           level: string
@@ -82,7 +80,6 @@ export type Database = {
           approved_by?: string | null
           department?: string
           email?: string | null
-          has_voted?: boolean
           id?: string
           is_eligible?: boolean
           level?: string

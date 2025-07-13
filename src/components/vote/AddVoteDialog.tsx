@@ -131,10 +131,7 @@ const AddVoteDialog = ({ onClose, onVoteAdded }: AddVoteDialogProps) => {
       if (error) throw error;
 
       // Update student's has_voted status
-      await supabase
-        .from('students')
-        .update({ has_voted: true })
-        .eq('id', selectedStudentId);
+          // has_voted update removed
 
       toast({
         title: "Success",

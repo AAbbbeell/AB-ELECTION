@@ -52,7 +52,6 @@ const Index = () => {
       localStorage.setItem('studentId', student.matric_number);
       localStorage.setItem('studentName', student.name);
       localStorage.setItem('isEligible', student.is_eligible.toString());
-      localStorage.setItem('hasVoted', student.has_voted.toString());
       
       navigate('/voter-dashboard');
       toast({
@@ -108,13 +107,13 @@ const Index = () => {
             <div className="flex items-center space-x-3">
               <Vote className="h-8 w-8 text-blue-600" />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Echo Poll System</h1>
+                <h1 className="text-2xl font-bold text-gray-900">Election</h1>
                 <p className="text-sm text-gray-500">University Student Elections</p>
               </div>
             </div>
             <div className="text-right">
               <p className="text-sm font-medium text-gray-700">Developed by</p>
-              <p className="text-xs text-gray-500">SOYAMA ABEL EMEKU (CSC/23/4383)</p>
+              <p className="text-xs text-gray-500">SOYAMA ABEL EMEKU </p>
             </div>
           </div>
         </div>

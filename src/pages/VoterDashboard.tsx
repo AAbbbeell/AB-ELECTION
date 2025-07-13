@@ -17,7 +17,6 @@ const VoterDashboard = () => {
     name: '',
     department: '',
     level: '',
-    hasVoted: false,
     isEligible: false
   });
   const [isLoading, setIsLoading] = useState(true);
@@ -51,12 +50,8 @@ const VoterDashboard = () => {
           name: student.name,
           department: student.department,
           level: student.level,
-          hasVoted: student.has_voted,
           isEligible: student.is_eligible
         });
-
-        // Update localStorage with fresh data
-        localStorage.setItem('hasVoted', student.has_voted.toString());
         localStorage.setItem('isEligible', student.is_eligible.toString());
         localStorage.setItem('studentName', student.name);
       }
@@ -74,21 +69,7 @@ const VoterDashboard = () => {
 
   const handleVoteSubmitted = async () => {
     try {
-      // Update the database to mark student as voted
-      const { error } = await supabase
-        .from('students')
-        .update({ has_voted: true })
-        .eq('matric_number', studentInfo.id);
-
-      if (error) throw error;
-
-      // Update local state and localStorage immediately
-      setStudentInfo(prev => ({ ...prev, hasVoted: true }));
-      localStorage.setItem('hasVoted', 'true');
-      
-      // Refresh data from database to ensure sync
-      await fetchStudentData(studentInfo.id);
-      
+      // Voting logic here (no has_voted update)
       toast({
         title: "Vote Submitted",
         description: "Your vote has been recorded successfully!",
@@ -108,7 +89,6 @@ const VoterDashboard = () => {
     localStorage.removeItem('studentId');
     localStorage.removeItem('studentName');
     localStorage.removeItem('isEligible');
-    localStorage.removeItem('hasVoted');
     navigate('/');
     toast({
       title: "Logged Out",
@@ -204,14 +184,6 @@ const VoterDashboard = () => {
                     )}
                   </Badge>
                 </div>
-                <div>
-                  <Badge 
-                    variant={studentInfo.hasVoted ? 'default' : 'outline'}
-                    className={studentInfo.hasVoted ? 'bg-blue-100 text-blue-800' : ''}
-                  >
-                    {studentInfo.hasVoted ? 'Vote Submitted' : 'Not Voted Yet'}
-                  </Badge>
-                </div>
               </div>
             </div>
           </CardContent>
@@ -220,7 +192,6 @@ const VoterDashboard = () => {
         {/* Voting Interface */}
         {studentInfo.isEligible ? (
           <VotingInterface 
-            hasVoted={studentInfo.hasVoted}
             onVoteSubmitted={handleVoteSubmitted}
           />
         ) : (

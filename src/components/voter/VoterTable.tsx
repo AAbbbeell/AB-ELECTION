@@ -10,7 +10,7 @@ interface Student {
   department: string;
   level: string;
   is_eligible: boolean;
-  has_voted: boolean;
+  // has_voted removed
   registered_at: string;
 }
 
@@ -49,11 +49,8 @@ export const VoterTable = ({ voters }: VoterTableProps) => {
               <TableCell>{voter.level}</TableCell>
               <TableCell>{getStatusBadge(voter.is_eligible)}</TableCell>
               <TableCell>
-                {voter.has_voted ? (
-                  <Check className="h-4 w-4 text-green-600" />
-                ) : (
-                  <span className="text-gray-400">No</span>
-                )}
+                {/* has_voted removed */}
+                <span className="text-gray-400">No</span>
               </TableCell>
             </TableRow>
           ))}
