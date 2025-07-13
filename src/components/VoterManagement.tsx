@@ -123,7 +123,7 @@ const VoterManagement = () => {
           />
 
           {/* Voters Table */}
-          <VoterTable voters={filteredVoters} onVoterUpdated={fetchVoters} />
+          <VoterTable voters={filteredVoters} />
 
           {filteredVoters.length === 0 && (
             <div className="text-center py-8 text-gray-500">
