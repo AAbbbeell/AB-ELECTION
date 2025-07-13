@@ -1,11 +1,7 @@
 
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Check } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
 
 interface Student {
   id: string;
@@ -20,45 +16,9 @@ interface Student {
 
 interface VoterTableProps {
   voters: Student[];
-  onVoterUpdated: () => void;
 }
 
-export const VoterTable = ({ voters, onVoterUpdated }: VoterTableProps) => {
-  const { toast } = useToast();
-  const [updatingVoter, setUpdatingVoter] = useState<string | null>(null);
-
-  const handleStatusChange = async (voterId: string, newStatus: 'approved' | 'rejected') => {
-    setUpdatingVoter(voterId);
-    try {
-      const { error } = await supabase
-        .from('students')
-        .update({ 
-          is_eligible: newStatus === 'approved',
-          approved_at: newStatus === 'approved' ? new Date().toISOString() : null
-        })
-        .eq('matric_number', voterId);
-
-      if (error) throw error;
-
-      toast({
-        title: "Status Updated",
-        description: `Student has been ${newStatus}.`,
-        variant: newStatus === 'approved' ? 'default' : 'destructive'
-      });
-
-      onVoterUpdated();
-    } catch (error) {
-      console.error('Error updating status:', error);
-      toast({
-        title: "Error",
-        description: "Failed to update student status",
-        variant: "destructive"
-      });
-    } finally {
-      setUpdatingVoter(null);
-    }
-  };
-
+export const VoterTable = ({ voters }: VoterTableProps) => {
   const getStatusBadge = (isEligible: boolean) => {
     return isEligible ? (
       <Badge className="bg-green-100 text-green-800">Eligible</Badge>
@@ -78,7 +38,6 @@ export const VoterTable = ({ voters, onVoterUpdated }: VoterTableProps) => {
             <TableHead>Level</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Voted</TableHead>
-            <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -95,30 +54,6 @@ export const VoterTable = ({ voters, onVoterUpdated }: VoterTableProps) => {
                 ) : (
                   <span className="text-gray-400">No</span>
                 )}
-              </TableCell>
-              <TableCell>
-                <div className="flex space-x-2">
-                  {!voter.is_eligible && (
-                    <Button
-                      size="sm"
-                      onClick={() => handleStatusChange(voter.matric_number, 'approved')}
-                      disabled={updatingVoter === voter.matric_number}
-                      className="bg-green-600 hover:bg-green-700"
-                    >
-                      {updatingVoter === voter.matric_number ? 'Enabling...' : 'Enable'}
-                    </Button>
-                  )}
-                  {voter.is_eligible && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleStatusChange(voter.matric_number, 'rejected')}
-                      disabled={updatingVoter === voter.matric_number}
-                    >
-                      {updatingVoter === voter.matric_number ? 'Disabling...' : 'Disable'}
-                    </Button>
-                  )}
-                </div>
               </TableCell>
             </TableRow>
           ))}
