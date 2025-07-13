@@ -69,10 +69,11 @@ const ResultsView = () => {
       (votesData || []).forEach(vote => {
         const key = `${vote.candidate_id}-${vote.position}`;
         if (!votesByCandidate[key]) {
+          const candidate = Array.isArray(vote.candidates) ? vote.candidates[0] : vote.candidates;
           votesByCandidate[key] = {
-            candidate_name: vote.candidates?.name || 'Unknown',
+            candidate_name: candidate?.name || 'Unknown',
             position: vote.position,
-            department: vote.candidates?.department || 'Unknown',
+            department: candidate?.department || 'Unknown',
             count: 0
           };
         }
