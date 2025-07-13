@@ -7,6 +7,7 @@ import { User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { StudentRegistrationForm } from './voter/StudentRegistrationForm';
+import { BulkImportDialog } from './voter/BulkImportDialog';
 import { VoterStatistics } from './voter/VoterStatistics';
 import { VoterTable } from './voter/VoterTable';
 
@@ -79,7 +80,10 @@ const VoterManagement = () => {
             <User className="h-5 w-5" />
             <span>Student Registration & Management</span>
           </div>
-          <StudentRegistrationForm onStudentAdded={fetchVoters} />
+          <div className="flex space-x-2">
+            <BulkImportDialog onStudentsImported={fetchVoters} />
+            <StudentRegistrationForm onStudentAdded={fetchVoters} />
+          </div>
         </CardTitle>
         <CardDescription>
           Register new students and manage their voting eligibility
