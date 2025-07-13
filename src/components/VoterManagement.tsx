@@ -2,12 +2,11 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { User, RefreshCw } from 'lucide-react';
+import { User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { StudentRegistrationForm } from './voter/StudentRegistrationForm';
-import { BulkImportDialog } from './voter/BulkImportDialog';
+
 
 import { VoterTable } from './voter/VoterTable';
 
@@ -28,7 +27,6 @@ const VoterManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [voters, setVoters] = useState<Student[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
     fetchVoters();
@@ -36,7 +34,6 @@ const VoterManagement = () => {
 
   const fetchVoters = async () => {
     try {
-      setIsRefreshing(true);
       const { data, error } = await supabase
         .from('students')
         .select('*')
@@ -53,13 +50,9 @@ const VoterManagement = () => {
       });
     } finally {
       setIsLoading(false);
-      setIsRefreshing(false);
     }
   };
 
-  const handleRefresh = () => {
-    fetchVoters();
-  };
 
   const filteredVoters = voters.filter(voter =>
     voter.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -85,19 +78,7 @@ const VoterManagement = () => {
             <User className="h-5 w-5" />
             <span>Student Registration & Management</span>
           </div>
-          <div className="flex space-x-2">
-            <Button 
-              onClick={handleRefresh} 
-              variant="outline" 
-              size="sm"
-              disabled={isRefreshing}
-            >
-              <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
-              Refresh
-            </Button>
-            <BulkImportDialog onStudentsImported={fetchVoters} />
-            <StudentRegistrationForm onStudentAdded={fetchVoters} />
-          </div>
+          <StudentRegistrationForm onStudentAdded={fetchVoters} />
         </CardTitle>
         <CardDescription>
           Register new students and manage their voting eligibility
