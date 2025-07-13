@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { StudentRegistrationForm } from './voter/StudentRegistrationForm';
 import { BulkImportDialog } from './voter/BulkImportDialog';
-import { VoterStatistics } from './voter/VoterStatistics';
+
 import { VoterTable } from './voter/VoterTable';
 
 interface Student {
@@ -115,12 +115,6 @@ const VoterManagement = () => {
             />
           </div>
 
-          {/* Stats */}
-          <VoterStatistics 
-            totalStudents={voters.length}
-            eligibleVoters={voters.filter(v => v.is_eligible).length}
-            votedCount={voters.filter(v => v.has_voted).length}
-          />
 
           {/* Voters Table */}
           <VoterTable voters={filteredVoters} />
