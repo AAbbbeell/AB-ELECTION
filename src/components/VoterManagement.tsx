@@ -55,6 +55,11 @@ const VoterManagement = () => {
     }
   };
 
+  const handleStudentUpdated = () => {
+    // Refresh the search results
+    searchStudents(searchTerm);
+  };
+
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       searchStudents(searchTerm);
@@ -100,7 +105,7 @@ const VoterManagement = () => {
 
 
           {/* Voters Table */}
-          <VoterTable voters={filteredVoters} />
+          <VoterTable voters={filteredVoters} onStudentUpdated={handleStudentUpdated} />
 
           {filteredVoters.length === 0 && searchTerm && (
             <div className="text-center py-8 text-gray-500">
