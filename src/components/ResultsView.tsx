@@ -57,7 +57,7 @@ const ResultsView = () => {
       // Fetch total eligible voters
       const { data: studentsData, error: studentsError } = await supabase
         .from('students')
-        .select('id, has_voted')
+        .select('id')
         .eq('is_eligible', true);
 
       if (studentsError) throw studentsError;
@@ -96,9 +96,9 @@ const ResultsView = () => {
 
       // Calculate overall stats
       const totalVoters = studentsData?.length || 0;
-      const votersWhoVoted = studentsData?.filter(s => s.has_voted).length || 0;
       const totalVotes = (votesData || []).length;
-      const turnoutPercentage = totalVoters > 0 ? (votersWhoVoted / totalVoters) * 100 : 0;
+      // Voter turnout is now based on totalVotes vs totalVoters
+      const turnoutPercentage = totalVoters > 0 ? (totalVotes / totalVoters) * 100 : 0;
 
       setResults(resultsArray);
       setStats({
