@@ -102,9 +102,14 @@ const VoterManagement = () => {
           {/* Voters Table */}
           <VoterTable voters={filteredVoters} />
 
-          {filteredVoters.length === 0 && (
+          {filteredVoters.length === 0 && searchTerm && (
             <div className="text-center py-8 text-gray-500">
               No students found matching your search criteria.
+            </div>
+          )}
+          {filteredVoters.length === 0 && !searchTerm && (
+            <div className="text-center py-8 text-gray-500">
+              Start typing to search for students.
             </div>
           )}
         </div>
