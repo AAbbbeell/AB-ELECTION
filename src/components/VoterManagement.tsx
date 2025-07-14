@@ -21,7 +21,11 @@ interface Student {
   registered_at: string;
 }
 
-const VoterManagement = () => {
+interface VoterManagementProps {
+  onStatsChange?: () => void;
+}
+
+const VoterManagement = ({ onStatsChange }: VoterManagementProps) => {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [voters, setVoters] = useState<Student[]>([]);
@@ -59,6 +63,8 @@ const VoterManagement = () => {
   const handleStudentUpdated = () => {
     // Refresh the search results
     searchStudents(searchTerm);
+    // Refresh dashboard stats
+    onStatsChange?.();
   };
 
   useEffect(() => {
