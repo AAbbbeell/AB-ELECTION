@@ -130,8 +130,12 @@ const AddVoteDialog = ({ onClose, onVoteAdded }: AddVoteDialogProps) => {
 
       if (error) throw error;
 
+<<<<<<< HEAD
       // Update student's has_voted status
           // has_voted update removed
+=======
+      // Vote has been recorded - no need to update students table
+>>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
 
       toast({
         title: "Success",

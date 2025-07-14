@@ -175,7 +175,7 @@ const AdminDashboard = () => {
           </TabsList>
 
           <TabsContent value="voters">
-            <VoterManagement />
+            <VoterManagement onStatsChange={fetchStats} />
           </TabsContent>
 
           <TabsContent value="candidates">

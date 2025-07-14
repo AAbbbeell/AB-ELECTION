@@ -49,12 +49,13 @@ const ResultsView = () => {
         .select(`
           candidate_id,
           position,
+          voter_id,
           candidates!votes_candidate_id_fkey(name, department)
         `);
 
       if (votesError) throw votesError;
 
-      // Fetch total eligible voters
+      // Fetch total eligible voters (no longer need has_voted column)
       const { data: studentsData, error: studentsError } = await supabase
         .from('students')
         .select('id')
@@ -94,8 +95,12 @@ const ResultsView = () => {
         };
       });
 
-      // Calculate overall stats
+      // Calculate overall stats - count voters who have voted by checking votes table
       const totalVoters = studentsData?.length || 0;
+<<<<<<< HEAD
+=======
+      const votersWhoVoted = votesData ? [...new Set(votesData.map(vote => vote.voter_id))].length : 0;
+>>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
       const totalVotes = (votesData || []).length;
       // Voter turnout is now based on totalVotes vs totalVoters
       const turnoutPercentage = totalVoters > 0 ? (totalVotes / totalVoters) * 100 : 0;
