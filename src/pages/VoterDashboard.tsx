@@ -37,6 +37,7 @@ const VoterDashboard = () => {
 
   const fetchStudentData = async (matricNumber: string) => {
     try {
+      setIsLoading(true);
       const { data: student, error } = await supabase
         .from('students')
         .select('*')
@@ -46,17 +47,25 @@ const VoterDashboard = () => {
       if (error) throw error;
 
       if (student) {
+        // Check if student has voted by looking at votes table
+        const { data: votes } = await supabase
+          .from('votes')
+          .select('id')
+          .eq('voter_id', student.id);
+
+        const hasVoted = (votes && votes.length > 0);
+
         setStudentInfo({
           id: student.matric_number,
           name: student.name,
           department: student.department,
           level: student.level,
-          hasVoted: student.has_voted,
+          hasVoted: hasVoted,
           isEligible: student.is_eligible
         });
 
         // Update localStorage with fresh data
-        localStorage.setItem('hasVoted', student.has_voted.toString());
+        localStorage.setItem('hasVoted', hasVoted.toString());
         localStorage.setItem('isEligible', student.is_eligible.toString());
         localStorage.setItem('studentName', student.name);
       }
@@ -74,15 +83,7 @@ const VoterDashboard = () => {
 
   const handleVoteSubmitted = async () => {
     try {
-      // Update the database to mark student as voted
-      const { error } = await supabase
-        .from('students')
-        .update({ has_voted: true })
-        .eq('matric_number', studentInfo.id);
-
-      if (error) throw error;
-
-      // Update local state and localStorage immediately
+      // The vote has been recorded - update local state immediately
       setStudentInfo(prev => ({ ...prev, hasVoted: true }));
       localStorage.setItem('hasVoted', 'true');
       

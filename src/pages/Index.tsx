@@ -52,7 +52,6 @@ const Index = () => {
       localStorage.setItem('studentId', student.matric_number);
       localStorage.setItem('studentName', student.name);
       localStorage.setItem('isEligible', student.is_eligible.toString());
-      localStorage.setItem('hasVoted', student.has_voted.toString());
       
       navigate('/voter-dashboard');
       toast({
