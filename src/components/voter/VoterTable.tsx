@@ -13,7 +13,10 @@ interface Student {
   level: string;
   is_eligible: boolean;
 <<<<<<< HEAD
+<<<<<<< HEAD
   // has_voted removed
+=======
+>>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
 =======
 >>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
   registered_at: string;
@@ -85,9 +88,12 @@ export const VoterTable = ({ voters, onStudentUpdated }: VoterTableProps) => {
               <TableCell>{getStatusBadge(voter.is_eligible)}</TableCell>
               <TableCell>
 <<<<<<< HEAD
+<<<<<<< HEAD
                 {/* has_voted removed */}
                 <span className="text-gray-400">No</span>
 =======
+=======
+>>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
                 <Button
                   variant="outline"
                   size="sm"
@@ -95,6 +101,9 @@ export const VoterTable = ({ voters, onStudentUpdated }: VoterTableProps) => {
                 >
                   {voter.is_eligible ? 'Disable' : 'Enable'}
                 </Button>
+<<<<<<< HEAD
+>>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
+=======
 >>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
               </TableCell>
             </TableRow>

@@ -60,15 +60,21 @@ const VoterDashboard = () => {
           department: student.department,
           level: student.level,
 <<<<<<< HEAD
+<<<<<<< HEAD
           isEligible: student.is_eligible
         });
 =======
+=======
+>>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
           hasVoted: hasVoted,
           isEligible: student.is_eligible
         });
 
         // Update localStorage with fresh data
         localStorage.setItem('hasVoted', hasVoted.toString());
+<<<<<<< HEAD
+>>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
+=======
 >>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
         localStorage.setItem('isEligible', student.is_eligible.toString());
         localStorage.setItem('studentName', student.name);
@@ -88,8 +94,11 @@ const VoterDashboard = () => {
   const handleVoteSubmitted = async () => {
     try {
 <<<<<<< HEAD
+<<<<<<< HEAD
       // Voting logic here (no has_voted update)
 =======
+=======
+>>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
       // The vote has been recorded - update local state immediately
       setStudentInfo(prev => ({ ...prev, hasVoted: true }));
       localStorage.setItem('hasVoted', 'true');
