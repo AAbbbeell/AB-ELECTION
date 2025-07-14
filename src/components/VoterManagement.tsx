@@ -30,6 +30,7 @@ const VoterManagement = () => {
   const searchStudents = async (searchQuery: string) => {
     if (!searchQuery.trim()) {
       setVoters([]);
+      setIsLoading(false);
       return;
     }
 
@@ -70,15 +71,6 @@ const VoterManagement = () => {
 
   const filteredVoters = voters;
 
-  if (isLoading) {
-    return (
-      <Card>
-        <CardContent className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-        </CardContent>
-      </Card>
-    );
-  }
 
   return (
     <Card>
@@ -101,6 +93,9 @@ const VoterManagement = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
               className="max-w-sm"
             />
+            {isLoading && (
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary"></div>
+            )}
           </div>
 
 
