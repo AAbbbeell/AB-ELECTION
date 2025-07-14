@@ -18,7 +18,6 @@ interface Student {
   level: string;
   email?: string;
   is_eligible: boolean;
-  has_voted: boolean;
   registered_at: string;
 }
 
