@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { StudentRegistrationForm } from './voter/StudentRegistrationForm';
+
 
 
 import { VoterTable } from './voter/VoterTable';
@@ -25,26 +25,29 @@ const VoterManagement = () => {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [voters, setVoters] = useState<Student[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    fetchVoters();
-  }, []);
+  const searchStudents = async (searchQuery: string) => {
+    if (!searchQuery.trim()) {
+      setVoters([]);
+      return;
+    }
 
-  const fetchVoters = async () => {
+    setIsLoading(true);
     try {
       const { data, error } = await supabase
         .from('students')
         .select('*')
+        .or(`name.ilike.%${searchQuery}%,matric_number.ilike.%${searchQuery}%,department.ilike.%${searchQuery}%`)
         .order('registered_at', { ascending: false });
 
       if (error) throw error;
       setVoters(data || []);
     } catch (error) {
-      console.error('Error fetching voters:', error);
+      console.error('Error searching students:', error);
       toast({
         title: "Error",
-        description: "Failed to load voters",
+        description: "Failed to search students",
         variant: "destructive"
       });
     } finally {
@@ -52,12 +55,15 @@ const VoterManagement = () => {
     }
   };
 
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      searchStudents(searchTerm);
+    }, 300);
 
-  const filteredVoters = voters.filter(voter =>
-    voter.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    voter.matric_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    voter.department.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+    return () => clearTimeout(timeoutId);
+  }, [searchTerm]);
+
+  const filteredVoters = voters;
 
   if (isLoading) {
     return (
@@ -72,15 +78,12 @@ const VoterManagement = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <User className="h-5 w-5" />
-            <span>Student Registration & Management</span>
-          </div>
-          <StudentRegistrationForm onStudentAdded={fetchVoters} />
+        <CardTitle className="flex items-center space-x-2">
+          <User className="h-5 w-5" />
+          <span>Student Search & Management</span>
         </CardTitle>
         <CardDescription>
-          Register new students and manage their voting eligibility
+          Search for students in the database and manage their voting eligibility
         </CardDescription>
       </CardHeader>
       <CardContent>
