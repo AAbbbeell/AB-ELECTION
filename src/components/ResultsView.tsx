@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -35,6 +34,7 @@ const ResultsView = () => {
     positionStats: {}
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [positions, setPositions] = useState<string[]>([]);
 
   useEffect(() => {
     fetchResults();
@@ -50,10 +50,21 @@ const ResultsView = () => {
           candidate_id,
           position,
           voter_id,
-          candidates!votes_candidate_id_fkey(name, department)
+          candidates!votes_candidate_id_fkey(name, department, position)
         `);
 
       if (votesError) throw votesError;
+
+      // Fetch unique positions from candidates
+      const { data: positionsData, error: positionsError } = await supabase
+        .from('candidates')
+        .select('position');
+
+      if (positionsError) throw positionsError;
+
+      // Get unique positions
+      const uniquePositions = Array.from(new Set((positionsData || []).map(c => c.position)));
+      setPositions(uniquePositions);
 
       // Fetch total eligible voters (no longer need has_voted column)
       const { data: studentsData, error: studentsError } = await supabase
@@ -121,7 +132,6 @@ const ResultsView = () => {
     }
   };
 
-  const positions = ['President', 'Vice President', 'Secretary', 'Treasurer'];
   const colors = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444'];
 
   // Prepare chart data
@@ -147,16 +157,10 @@ const ResultsView = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header with Refresh Button */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">Election Results & Analytics</h2>
-          <p className="text-gray-600">Real-time election results and voter analytics</p>
-        </div>
-        <Button onClick={fetchResults} variant="outline" size="sm">
-          <RefreshCw className="h-4 w-4 mr-2" />
-          Refresh Data
-        </Button>
+      {/* Header without Refresh Button */}
+      <div className="flex flex-col">
+        <h2 className="text-2xl font-bold text-gray-900">Election Results & Analytics</h2>
+        <p className="text-gray-600">Real-time election results and voter analytics</p>
       </div>
 
       {/* Overall Statistics */}
