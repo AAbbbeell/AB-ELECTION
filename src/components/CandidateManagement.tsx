@@ -15,9 +15,24 @@ const CandidateManagement = () => {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load candidates from database
+  // Load candidates from database and set up real-time subscription
   useEffect(() => {
     loadCandidates();
+
+    // Set up real-time subscription for candidates table
+    const channel = supabase
+      .channel('candidates-changes')
+      .on('postgres_changes', 
+        { event: '*', schema: 'public', table: 'candidates' },
+        () => {
+          loadCandidates();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const loadCandidates = async () => {
