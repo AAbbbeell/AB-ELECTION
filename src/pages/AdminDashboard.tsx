@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import CandidateManagement from '@/components/CandidateManagement';
 import VoterManagement from '@/components/VoterManagement';
 import ResultsView from '@/components/ResultsView';
-import VoteManagement from '@/components/VoteManagement';
+
 import { supabase } from '@/integrations/supabase/client';
 
 const AdminDashboard = () => {
@@ -167,10 +167,9 @@ const AdminDashboard = () => {
 
         {/* Main Content */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="voters">Student Management</TabsTrigger>
             <TabsTrigger value="candidates">Candidate Management</TabsTrigger>
-            <TabsTrigger value="votes">Vote Management</TabsTrigger>
             <TabsTrigger value="results">Results & Analytics</TabsTrigger>
           </TabsList>
 
@@ -182,9 +181,6 @@ const AdminDashboard = () => {
             <CandidateManagement />
           </TabsContent>
 
-          <TabsContent value="votes">
-            <VoteManagement />
-          </TabsContent>
 
           <TabsContent value="results">
             <ResultsView />
