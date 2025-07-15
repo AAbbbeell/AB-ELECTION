@@ -1,19 +1,28 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Candidate, CANDIDATE_POSITIONS } from '@/types/candidate';
+import { Candidate } from '@/types/candidate';
 
 interface CandidateOverviewProps {
   candidates: Candidate[];
 }
 
 const CandidateOverview = ({ candidates }: CandidateOverviewProps) => {
+  // Get unique positions from actual candidate data
+  const getUniquePositions = () => {
+    const positions = [...new Set(candidates.map(c => c.position))];
+    return positions.sort(); // Sort alphabetically for consistent display
+  };
+
   const getCandidatesByPosition = () => {
-    const grouped = CANDIDATE_POSITIONS.reduce((acc, position) => {
+    const positions = getUniquePositions();
+    const grouped = positions.reduce((acc, position) => {
       acc[position] = candidates.filter(c => c.position === position && c.status === 'approved');
       return acc;
     }, {} as Record<string, Candidate[]>);
     return grouped;
   };
+
+  const uniquePositions = getUniquePositions();
 
   return (
     <Card>
@@ -23,7 +32,7 @@ const CandidateOverview = ({ candidates }: CandidateOverviewProps) => {
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {CANDIDATE_POSITIONS.map(position => {
+          {uniquePositions.map(position => {
             const positionCandidates = getCandidatesByPosition()[position] || [];
             return (
               <div key={position} className="border rounded-lg p-4">
