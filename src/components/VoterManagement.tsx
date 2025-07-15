@@ -18,13 +18,6 @@ interface Student {
   level: string;
   email?: string;
   is_eligible: boolean;
-<<<<<<< HEAD
-<<<<<<< HEAD
-  // has_voted removed
-=======
->>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
-=======
->>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
   registered_at: string;
 }
 

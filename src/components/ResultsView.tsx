@@ -97,17 +97,9 @@ const ResultsView = () => {
 
       // Calculate overall stats - count voters who have voted by checking votes table
       const totalVoters = studentsData?.length || 0;
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
       const votersWhoVoted = votesData ? [...new Set(votesData.map(vote => vote.voter_id))].length : 0;
->>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
-=======
-      const votersWhoVoted = votesData ? [...new Set(votesData.map(vote => vote.voter_id))].length : 0;
->>>>>>> 74a9e1e169fffee74059e01a703ae113224aff7b
       const totalVotes = (votesData || []).length;
-      // Voter turnout is now based on totalVotes vs totalVoters
-      const turnoutPercentage = totalVoters > 0 ? (totalVotes / totalVoters) * 100 : 0;
+      const turnoutPercentage = totalVoters > 0 ? (votersWhoVoted / totalVoters) * 100 : 0;
 
       setResults(resultsArray);
       setStats({

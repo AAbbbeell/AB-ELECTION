@@ -11,11 +11,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { Candidate } from '@/types/candidate';
 
 interface VotingInterfaceProps {
-  // hasVoted removed
+  hasVoted: boolean;
   onVoteSubmitted: () => void;
 }
 
-const VotingInterface = ({ onVoteSubmitted }: VotingInterfaceProps) => {
+const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) => {
   const { toast } = useToast();
   const [candidates, setCandidates] = useState<{ [key: string]: Candidate[] }>({});
   const [votes, setVotes] = useState({
@@ -187,7 +187,32 @@ const VotingInterface = ({ onVoteSubmitted }: VotingInterfaceProps) => {
     );
   }
 
-  // ...existing code...
+  if (hasVoted) {
+    return (
+      <Card className="border-0 shadow-lg">
+        <CardHeader className="text-center">
+          <CardTitle className="flex items-center justify-center space-x-2 text-green-600">
+            <Check className="h-6 w-6" />
+            <span>Vote Successfully Submitted</span>
+          </CardTitle>
+          <CardDescription>
+            Thank you for participating in the student election. Your vote has been recorded.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="text-center">
+          <div className="bg-green-50 border border-green-200 rounded-lg p-6">
+            <Vote className="h-12 w-12 text-green-600 mx-auto mb-4" />
+            <p className="text-green-800 font-medium">
+              Your vote is secure and has been counted in the election results.
+            </p>
+            <p className="text-green-600 text-sm mt-2">
+              Results will be announced after the voting period closes.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <div className="space-y-6">
