@@ -1,29 +1,20 @@
 
-import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Trash2 } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
 import { Candidate } from '@/types/candidate';
 
 interface CandidateTableProps {
   candidates: Candidate[];
   searchTerm: string;
   onSearchChange: (term: string) => void;
-  onStatusChange: (candidateId: string, newStatus: 'approved' | 'rejected') => void;
-  onDeleteCandidate: (candidateId: string) => void;
 }
 
 const CandidateTable = ({ 
   candidates, 
   searchTerm, 
-  onSearchChange, 
-  onStatusChange, 
-  onDeleteCandidate 
+  onSearchChange
 }: CandidateTableProps) => {
-  const { toast } = useToast();
-
   const filteredCandidates = candidates.filter(candidate =>
     candidate.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     candidate.studentId.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -41,16 +32,6 @@ const CandidateTable = ({
         return <Badge variant="destructive">Rejected</Badge>;
       default:
         return <Badge variant="secondary">Unknown</Badge>;
-    }
-  };
-
-  const handleStatusChange = (candidateId: string, newStatus: 'approved' | 'rejected') => {
-    onStatusChange(candidateId, newStatus);
-  };
-
-  const handleDeleteCandidate = (candidateId: string) => {
-    if (window.confirm('Are you sure you want to delete this candidate? This action cannot be undone.')) {
-      onDeleteCandidate(candidateId);
     }
   };
 
@@ -76,7 +57,6 @@ const CandidateTable = ({
               <TableHead>Position</TableHead>
               <TableHead>Department</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -87,53 +67,6 @@ const CandidateTable = ({
                 <TableCell>{candidate.position}</TableCell>
                 <TableCell>{candidate.department}</TableCell>
                 <TableCell>{getStatusBadge(candidate.status)}</TableCell>
-                <TableCell>
-                  <div className="flex space-x-2">
-                    {candidate.status === 'pending' && (
-                      <>
-                        <Button
-                          size="sm"
-                          onClick={() => handleStatusChange(candidate.id, 'approved')}
-                          className="bg-green-600 hover:bg-green-700"
-                        >
-                          Approve
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => handleStatusChange(candidate.id, 'rejected')}
-                        >
-                          Reject
-                        </Button>
-                      </>
-                    )}
-                    {candidate.status === 'approved' && (
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => handleStatusChange(candidate.id, 'rejected')}
-                      >
-                        Reject
-                      </Button>
-                    )}
-                    {candidate.status === 'rejected' && (
-                      <Button
-                        size="sm"
-                        onClick={() => handleStatusChange(candidate.id, 'approved')}
-                        className="bg-green-600 hover:bg-green-700"
-                      >
-                        Approve
-                      </Button>
-                    )}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleDeleteCandidate(candidate.id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </TableCell>
               </TableRow>
             ))}
           </TableBody>

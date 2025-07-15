@@ -142,8 +142,6 @@ const CandidateManagement = () => {
             candidates={candidates}
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
-            onStatusChange={handleStatusChange}
-            onDeleteCandidate={handleDeleteCandidate}
           />
         </CardContent>
       </Card>
