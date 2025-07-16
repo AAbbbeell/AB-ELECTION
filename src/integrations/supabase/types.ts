@@ -56,43 +56,46 @@ export type Database = {
           approved_by: string | null
           department: string
           email: string | null
+          has_voted: boolean | null
           id: string
           is_eligible: boolean
           level: string
           matric_number: string
           name: string
-          registered_at: string
+          registered_at: string | null
         }
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
           department: string
           email?: string | null
+          has_voted?: boolean | null
           id?: string
           is_eligible?: boolean
           level: string
           matric_number: string
           name: string
-          registered_at?: string
+          registered_at?: string | null
         }
         Update: {
           approved_at?: string | null
           approved_by?: string | null
           department?: string
           email?: string | null
+          has_voted?: boolean | null
           id?: string
           is_eligible?: boolean
           level?: string
           matric_number?: string
           name?: string
-          registered_at?: string
+          registered_at?: string | null
         }
         Relationships: []
       }
       votes: {
         Row: {
           candidate_id: string
-          created_by: string | null
+          created_at: string | null
           id: string
           position: string
           voted_at: string
@@ -100,7 +103,7 @@ export type Database = {
         }
         Insert: {
           candidate_id: string
-          created_by?: string | null
+          created_at?: string | null
           id?: string
           position: string
           voted_at?: string
@@ -108,7 +111,7 @@ export type Database = {
         }
         Update: {
           candidate_id?: string
-          created_by?: string | null
+          created_at?: string | null
           id?: string
           position?: string
           voted_at?: string
