@@ -106,24 +106,18 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
     }));
   };
 
-  const handleSkipPosition = (position: string) => {
-    setVotes(prev => ({
-      ...prev,
-      [position]: 'SKIP'
-    }));
-  };
 
   const handleSubmitVotes = async () => {
     // Check if at least one position has been voted for
     const votedPositions = positions.filter(pos => {
       const vote = votes[pos.key];
-      return vote && vote !== 'SKIP';
+      return vote && vote !== '';
     });
     
     if (votedPositions.length === 0) {
       toast({
         title: "No Votes Cast",
-        description: "Please vote for at least one position or skip all positions to submit a blank ballot.",
+        description: "Please vote for at least one position to submit your ballot.",
         variant: "destructive"
       });
       return;
@@ -151,7 +145,7 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
       
       for (const position of positions) {
         const voteValue = votes[position.key];
-        if (voteValue && voteValue !== 'SKIP') {
+        if (voteValue && voteValue !== '') {
           votesToInsert.push({
             voter_id: studentData.id,
             candidate_id: voteValue,
@@ -169,21 +163,19 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
       }
 
       // Count skipped and voted positions
-      const skippedCount = positions.filter(pos => votes[pos.key] === 'SKIP').length;
+      const skippedCount = positions.filter(pos => !votes[pos.key] || votes[pos.key] === '').length;
       const votedCount = votedPositions.length;
-      const unselectedCount = positions.length - skippedCount - votedCount;
 
       console.log('Votes submitted:', {
         votes,
         votedPositions: votedCount,
-        skippedPositions: skippedCount,
-        unselectedPositions: unselectedCount
+        skippedPositions: skippedCount
       });
       
       onVoteSubmitted();
       toast({
         title: "Vote Submitted Successfully!",
-        description: `You voted for ${votedCount} position(s) and skipped ${skippedCount + unselectedCount} position(s). Thank you for participating!`
+        description: `You voted for ${votedCount} position(s) and skipped ${skippedCount} position(s). Thank you for participating!`
       });
     } catch (error) {
       console.error('Error submitting votes:', error);
@@ -243,22 +235,9 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
             <span>Cast Your Vote</span>
           </CardTitle>
           <CardDescription>
-            Vote for candidates you support. You can skip positions you don't want to vote for.
+            Vote for candidates you support. You can leave positions blank if you don't want to vote for any candidate.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <div className="flex items-start space-x-2">
-              <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-blue-800">Optional Voting</p>
-                <p className="text-sm text-blue-700">
-                  You are not required to vote for every position. You can skip positions you're not interested in by clicking "Skip this position" or simply leave them unselected.
-                </p>
-              </div>
-            </div>
-          </div>
-        </CardContent>
       </Card>
 
       {positions.map((position) => {
@@ -273,12 +252,7 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
                   <CardDescription>{position.description}</CardDescription>
                 </div>
                 <div className="flex items-center space-x-2">
-                  {votes[position.key] === 'SKIP' && (
-                    <Badge variant="outline" className="text-orange-600 border-orange-600">
-                      Skipped
-                    </Badge>
-                  )}
-                  {votes[position.key] && votes[position.key] !== 'SKIP' && (
+                  {votes[position.key] && votes[position.key] !== '' && (
                     <Badge className="bg-green-100 text-green-800">
                       Vote Cast
                     </Badge>
@@ -315,18 +289,6 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
                       ))}
                     </div>
                   </RadioGroup>
-                  
-                  {/* Skip Option */}
-                  <div className="pt-2 border-t">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleSkipPosition(position.key)}
-                      className="text-orange-600 border-orange-300 hover:bg-orange-50"
-                    >
-                      Skip this position
-                    </Button>
-                  </div>
                 </div>
               )}
             </CardContent>
@@ -338,7 +300,7 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
         <CardContent className="pt-6">
           <div className="text-center">
             <p className="text-sm text-gray-600 mb-4">
-              Review your choices and submit your vote. You can vote for some positions and skip others.
+              Review your choices and submit your vote. You can vote for some positions and leave others blank.
             </p>
             <Button 
               onClick={handleSubmitVotes}
