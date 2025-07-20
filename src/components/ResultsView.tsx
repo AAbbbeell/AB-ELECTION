@@ -3,7 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { TrendingUp, Users, Vote, Award } from 'lucide-react';
+import { TrendingUp, Users, Vote, Award, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -33,11 +34,7 @@ const ResultsView = () => {
     positionStats: {}
   });
   const [isLoading, setIsLoading] = useState(true);
-<<<<<<< HEAD
   const [positions, setPositions] = useState<string[]>([]);
-=======
-  const [availablePositions, setAvailablePositions] = useState<string[]>([]);
->>>>>>> main
 
   useEffect(() => {
     fetchResults();
@@ -109,10 +106,6 @@ const ResultsView = () => {
         };
       });
 
-      // Get unique positions from the data
-      const uniquePositions = [...new Set(resultsArray.map(r => r.position))].sort();
-      setAvailablePositions(uniquePositions);
-
       // Calculate overall stats - count voters who have voted by checking votes table
       const totalVoters = studentsData?.length || 0;
       const votersWhoVoted = votesData ? [...new Set(votesData.map(vote => vote.voter_id))].length : 0;
@@ -139,23 +132,19 @@ const ResultsView = () => {
     }
   };
 
-<<<<<<< HEAD
   const colors = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444'];
-=======
-  const colors = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#F97316', '#14B8A6', '#F43F5E'];
->>>>>>> main
 
-  // Prepare chart data using available positions
-  const chartData = availablePositions.map((position, index) => ({
+  // Prepare chart data
+  const chartData = positions.map((position, index) => ({
     position,
     votes: stats.positionStats[position] || 0,
-    color: colors[index % colors.length]
+    color: colors[index]
   }));
 
-  const pieData = availablePositions.map((position, index) => ({
+  const pieData = positions.map((position, index) => ({
     name: position,
     value: stats.positionStats[position] || 0,
-    color: colors[index % colors.length]
+    color: colors[index]
   }));
 
   if (isLoading) {
@@ -168,13 +157,8 @@ const ResultsView = () => {
 
   return (
     <div className="space-y-6">
-<<<<<<< HEAD
       {/* Header without Refresh Button */}
       <div className="flex flex-col">
-=======
-      {/* Header */}
-      <div>
->>>>>>> main
         <h2 className="text-2xl font-bold text-gray-900">Election Results & Analytics</h2>
         <p className="text-gray-600">Real-time election results and voter analytics</p>
       </div>
@@ -219,7 +203,7 @@ const ResultsView = () => {
             <Award className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-purple-600">{availablePositions.length}</div>
+            <div className="text-2xl font-bold text-purple-600">{positions.length}</div>
           </CardContent>
         </Card>
       </div>
@@ -272,7 +256,7 @@ const ResultsView = () => {
       </div>
 
       {/* Detailed Results by Position */}
-      {availablePositions.map((position) => {
+      {positions.map((position) => {
         const positionResults = results.filter(r => r.position === position);
         const sortedResults = positionResults.sort((a, b) => b.vote_count - a.vote_count);
 
