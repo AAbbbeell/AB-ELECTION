@@ -65,7 +65,7 @@ const VoteManagement = () => {
         candidate_id: vote.candidate_id,
         position: vote.position,
         voted_at: vote.voted_at,
-        created_by: vote.created_by,
+        created_by: vote.created_at, // Using created_at since created_by doesn't exist
         voter_name: vote.students?.name || 'Unknown',
         voter_matric: vote.students?.matric_number || 'Unknown',
         candidate_name: vote.candidates?.name || 'Unknown'

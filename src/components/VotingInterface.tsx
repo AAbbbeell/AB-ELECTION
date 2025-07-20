@@ -18,12 +18,8 @@ interface VotingInterfaceProps {
 const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) => {
   const { toast } = useToast();
   const [candidates, setCandidates] = useState<{ [key: string]: Candidate[] }>({});
-  const [votes, setVotes] = useState({
-    president: '',
-    vicePresident: '',
-    secretary: '',
-    treasurer: ''
-  });
+  const [positions, setPositions] = useState<Array<{ key: string; title: string; description: string }>>([]);
+  const [votes, setVotes] = useState<{ [key: string]: string }>({});
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -41,9 +37,28 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
 
       if (error) throw error;
 
+      // Get unique positions from candidates
+      const uniquePositions = [...new Set((data || []).map(c => c.position))].sort();
+      
+      // Create position objects with descriptions
+      const dynamicPositions = uniquePositions.map(position => ({
+        key: position.toLowerCase().replace(/\s+/g, ''),
+        title: position,
+        description: getPositionDescription(position)
+      }));
+
+      setPositions(dynamicPositions);
+
+      // Initialize votes state for all positions
+      const initialVotes: { [key: string]: string } = {};
+      dynamicPositions.forEach(pos => {
+        initialVotes[pos.key] = '';
+      });
+      setVotes(initialVotes);
+
       // Group candidates by position
       const groupedCandidates = (data || []).reduce((acc, candidate) => {
-        const positionKey = candidate.position.toLowerCase().replace(' ', '');
+        const positionKey = candidate.position.toLowerCase().replace(/\s+/g, '');
         if (!acc[positionKey]) {
           acc[positionKey] = [];
         }
@@ -72,12 +87,17 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
     }
   };
 
-  const positions = [
-    { key: 'president', title: 'President', description: 'Lead the student government and represent all students' },
-    { key: 'vicepresident', title: 'Vice President', description: 'Support the president and lead special initiatives' },
-    { key: 'secretary', title: 'Secretary', description: 'Manage communications and record keeping' },
-    { key: 'treasurer', title: 'Treasurer', description: 'Oversee financial matters and budget allocation' }
-  ];
+  const getPositionDescription = (position: string): string => {
+    const descriptions: { [key: string]: string } = {
+      'president': 'Lead the student government and represent all students',
+      'vice president': 'Support the president and lead special initiatives',
+      'secretary': 'Manage communications and record keeping',
+      'treasurer': 'Oversee financial matters and budget allocation',
+      'senator': 'Represent student interests in academic matters'
+    };
+    return descriptions[position.toLowerCase()] || `Serve as ${position} for the student body`;
+  };
+
 
   const handleVoteChange = (position: string, candidateId: string) => {
     setVotes(prev => ({
@@ -86,24 +106,18 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
     }));
   };
 
-  const handleSkipPosition = (position: string) => {
-    setVotes(prev => ({
-      ...prev,
-      [position]: 'SKIP'
-    }));
-  };
 
   const handleSubmitVotes = async () => {
     // Check if at least one position has been voted for
     const votedPositions = positions.filter(pos => {
-      const vote = votes[pos.key as keyof typeof votes];
-      return vote && vote !== 'SKIP';
+      const vote = votes[pos.key];
+      return vote && vote !== '';
     });
     
     if (votedPositions.length === 0) {
       toast({
         title: "No Votes Cast",
-        description: "Please vote for at least one position or skip all positions to submit a blank ballot.",
+        description: "Please vote for at least one position to submit your ballot.",
         variant: "destructive"
       });
       return;
@@ -130,8 +144,8 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
       const votesToInsert = [];
       
       for (const position of positions) {
-        const voteValue = votes[position.key as keyof typeof votes];
-        if (voteValue && voteValue !== 'SKIP') {
+        const voteValue = votes[position.key];
+        if (voteValue && voteValue !== '') {
           votesToInsert.push({
             voter_id: studentData.id,
             candidate_id: voteValue,
@@ -149,21 +163,19 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
       }
 
       // Count skipped and voted positions
-      const skippedCount = positions.filter(pos => votes[pos.key as keyof typeof votes] === 'SKIP').length;
+      const skippedCount = positions.filter(pos => !votes[pos.key] || votes[pos.key] === '').length;
       const votedCount = votedPositions.length;
-      const unselectedCount = positions.length - skippedCount - votedCount;
 
       console.log('Votes submitted:', {
         votes,
         votedPositions: votedCount,
-        skippedPositions: skippedCount,
-        unselectedPositions: unselectedCount
+        skippedPositions: skippedCount
       });
       
       onVoteSubmitted();
       toast({
         title: "Vote Submitted Successfully!",
-        description: `You voted for ${votedCount} position(s) and skipped ${skippedCount + unselectedCount} position(s). Thank you for participating!`
+        description: `You voted for ${votedCount} position(s) and skipped ${skippedCount} position(s). Thank you for participating!`
       });
     } catch (error) {
       console.error('Error submitting votes:', error);
@@ -223,22 +235,9 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
             <span>Cast Your Vote</span>
           </CardTitle>
           <CardDescription>
-            Vote for candidates you support. You can skip positions you don't want to vote for.
+            Vote for candidates you support. You can leave positions blank if you don't want to vote for any candidate.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <div className="flex items-start space-x-2">
-              <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-blue-800">Optional Voting</p>
-                <p className="text-sm text-blue-700">
-                  You are not required to vote for every position. You can skip positions you're not interested in by clicking "Skip this position" or simply leave them unselected.
-                </p>
-              </div>
-            </div>
-          </div>
-        </CardContent>
       </Card>
 
       {positions.map((position) => {
@@ -253,12 +252,7 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
                   <CardDescription>{position.description}</CardDescription>
                 </div>
                 <div className="flex items-center space-x-2">
-                  {votes[position.key as keyof typeof votes] === 'SKIP' && (
-                    <Badge variant="outline" className="text-orange-600 border-orange-600">
-                      Skipped
-                    </Badge>
-                  )}
-                  {votes[position.key as keyof typeof votes] && votes[position.key as keyof typeof votes] !== 'SKIP' && (
+                  {votes[position.key] && votes[position.key] !== '' && (
                     <Badge className="bg-green-100 text-green-800">
                       Vote Cast
                     </Badge>
@@ -274,7 +268,7 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
               ) : (
                 <div className="space-y-4">
                   <RadioGroup
-                    value={votes[position.key as keyof typeof votes]}
+                    value={votes[position.key]}
                     onValueChange={(value) => handleVoteChange(position.key, value)}
                   >
                     <div className="grid gap-4">
@@ -295,18 +289,6 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
                       ))}
                     </div>
                   </RadioGroup>
-                  
-                  {/* Skip Option */}
-                  <div className="pt-2 border-t">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleSkipPosition(position.key)}
-                      className="text-orange-600 border-orange-300 hover:bg-orange-50"
-                    >
-                      Skip this position
-                    </Button>
-                  </div>
                 </div>
               )}
             </CardContent>
@@ -318,7 +300,7 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
         <CardContent className="pt-6">
           <div className="text-center">
             <p className="text-sm text-gray-600 mb-4">
-              Review your choices and submit your vote. You can vote for some positions and skip others.
+              Review your choices and submit your vote. You can vote for some positions and leave others blank.
             </p>
             <Button 
               onClick={handleSubmitVotes}
