@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -34,7 +33,11 @@ const ResultsView = () => {
     positionStats: {}
   });
   const [isLoading, setIsLoading] = useState(true);
+<<<<<<< HEAD
+  const [positions, setPositions] = useState<string[]>([]);
+=======
   const [availablePositions, setAvailablePositions] = useState<string[]>([]);
+>>>>>>> main
 
   useEffect(() => {
     fetchResults();
@@ -50,10 +53,21 @@ const ResultsView = () => {
           candidate_id,
           position,
           voter_id,
-          candidates!votes_candidate_id_fkey(name, department)
+          candidates!votes_candidate_id_fkey(name, department, position)
         `);
 
       if (votesError) throw votesError;
+
+      // Fetch unique positions from candidates
+      const { data: positionsData, error: positionsError } = await supabase
+        .from('candidates')
+        .select('position');
+
+      if (positionsError) throw positionsError;
+
+      // Get unique positions
+      const uniquePositions = Array.from(new Set((positionsData || []).map(c => c.position)));
+      setPositions(uniquePositions);
 
       // Fetch total eligible voters (no longer need has_voted column)
       const { data: studentsData, error: studentsError } = await supabase
@@ -125,7 +139,11 @@ const ResultsView = () => {
     }
   };
 
+<<<<<<< HEAD
+  const colors = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444'];
+=======
   const colors = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#F97316', '#14B8A6', '#F43F5E'];
+>>>>>>> main
 
   // Prepare chart data using available positions
   const chartData = availablePositions.map((position, index) => ({
@@ -150,8 +168,13 @@ const ResultsView = () => {
 
   return (
     <div className="space-y-6">
+<<<<<<< HEAD
+      {/* Header without Refresh Button */}
+      <div className="flex flex-col">
+=======
       {/* Header */}
       <div>
+>>>>>>> main
         <h2 className="text-2xl font-bold text-gray-900">Election Results & Analytics</h2>
         <p className="text-gray-600">Real-time election results and voter analytics</p>
       </div>
