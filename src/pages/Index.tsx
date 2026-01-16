@@ -14,7 +14,6 @@ const Index = () => {
   const [studentId, setStudentId] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [adminCode, setAdminCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -71,7 +70,7 @@ const Index = () => {
   };
 
   const handleAdminLogin = () => {
-    if (!email || !password || !adminCode) {
+    if (!email || !password) {
       toast({
         title: "Error",
         description: "Please fill in all fields",
@@ -81,7 +80,7 @@ const Index = () => {
     }
 
     // Mock admin authentication
-    if (email === "admin@university.edu" && password === "admin123" && adminCode === "ADMIN2024") {
+    if (email === "admin@university.edu" && password === "admin123") {
       localStorage.setItem('userRole', 'admin');
       localStorage.setItem('adminEmail', email);
       navigate('/admin-dashboard');
@@ -107,13 +106,13 @@ const Index = () => {
             <div className="flex items-center space-x-3">
               <Vote className="h-8 w-8 text-blue-600" />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Echo Poll System</h1>
+                <h1 className="text-2xl font-bold text-gray-900">AB ELECTION</h1>
                 <p className="text-sm text-gray-500">University Student Elections</p>
               </div>
             </div>
             <div className="text-right">
               <p className="text-sm font-medium text-gray-700">Developed by</p>
-              <p className="text-xs text-gray-500">SOYAMA ABEL EMEKU (CSC/23/4383)</p>
+              <p className="text-xs text-gray-500">SOYAMA ABEL EMEKU</p>
             </div>
           </div>
         </div>
@@ -155,7 +154,6 @@ const Index = () => {
                   <Label htmlFor="student-id">Matric Number</Label>
                   <Input
                     id="student-id"
-                    placeholder="CSC/23/4383"
                     value={studentId}
                     onChange={(e) => setStudentId(e.target.value)}
                     className="uppercase"
@@ -195,7 +193,6 @@ const Index = () => {
                   <Input
                     id="admin-email"
                     type="email"
-                    placeholder="admin@university.edu"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -205,27 +202,13 @@ const Index = () => {
                   <Input
                     id="admin-password"
                     type="password"
-                    placeholder="Enter admin password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="admin-code">Admin Code</Label>
-                  <Input
-                    id="admin-code"
-                    type="password"
-                    placeholder="Enter admin access code"
-                    value={adminCode}
-                    onChange={(e) => setAdminCode(e.target.value)}
                   />
                 </div>
                 <Button onClick={handleAdminLogin} className="w-full bg-red-600 hover:bg-red-700">
                   Admin Login
                 </Button>
-                <p className="text-xs text-center text-gray-500">
-                  Demo: admin@university.edu / admin123 / ADMIN2024
-                </p>
               </CardContent>
             </Card>
           </TabsContent>
