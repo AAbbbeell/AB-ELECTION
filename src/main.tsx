@@ -3,4 +3,4 @@ import App from './App.tsx'
 import './index.css'
 
 createRoot(document.getElementById("root")!).render(<App />);
-2d
+2dx
