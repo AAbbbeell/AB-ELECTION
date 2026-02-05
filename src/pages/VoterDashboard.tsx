@@ -8,6 +8,7 @@ import { Vote, User, Check, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import VotingInterface from '@/components/VotingInterface';
 import { supabase } from '@/integrations/supabase/client';
+import { STORAGE_KEYS, USER_ROLES, TOAST_MESSAGES } from '@/constants';
 
 const VoterDashboard = () => {
   const navigate = useNavigate();
@@ -23,15 +24,14 @@ const VoterDashboard = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const userRole = localStorage.getItem('userRole');
-    const studentId = localStorage.getItem('studentId');
+    const userRole = localStorage.getItem(STORAGE_KEYS.USER_ROLE);
+    const studentId = localStorage.getItem(STORAGE_KEYS.STUDENT_ID);
     
-    if (userRole !== 'student' || !studentId) {
+    if (userRole !== USER_ROLES.STUDENT || !studentId) {
       navigate('/');
       return;
     }
 
-    // Fetch fresh data from database
     fetchStudentData(studentId);
   }, [navigate]);
 
@@ -47,7 +47,6 @@ const VoterDashboard = () => {
       if (error) throw error;
 
       if (student) {
-        // Check if student has voted by looking at votes table
         const { data: votes } = await supabase
           .from('votes')
           .select('id')
@@ -60,7 +59,7 @@ const VoterDashboard = () => {
           name: student.name,
           department: student.department,
           level: student.level,
-          hasVoted: hasVoted,
+          hasVoted,
           isEligible: student.is_eligible
         });
 
@@ -72,9 +71,9 @@ const VoterDashboard = () => {
     } catch (error) {
       console.error('Error fetching student data:', error);
       toast({
-        title: "Error",
-        description: "Failed to load student information",
-        variant: "destructive"
+        title: 'Error',
+        description: TOAST_MESSAGES.ERROR.FETCH_FAILED,
+        variant: 'destructive',
       });
     } finally {
       setIsLoading(false);
@@ -83,37 +82,34 @@ const VoterDashboard = () => {
 
   const handleVoteSubmitted = async () => {
     try {
-      // The vote has been recorded - update local state immediately
       setStudentInfo(prev => ({ ...prev, hasVoted: true }));
       localStorage.setItem('hasVoted', 'true');
       
-      // Refresh data from database to ensure sync
       await fetchStudentData(studentInfo.id);
       
       toast({
-        title: "Vote Submitted",
-        description: "Your vote has been recorded successfully!",
+        title: 'Vote Submitted',
+        description: 'Your vote has been recorded successfully!',
       });
     } catch (error) {
       console.error('Error updating vote status:', error);
       toast({
-        title: "Warning",
-        description: "Vote recorded but status update failed",
-        variant: "destructive"
+        title: 'Warning',
+        description: 'Vote recorded but status update failed',
+        variant: 'destructive',
       });
     }
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('studentId');
-    localStorage.removeItem('studentName');
-    localStorage.removeItem('isEligible');
+    Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
     localStorage.removeItem('hasVoted');
+    localStorage.removeItem('isEligible');
+    localStorage.removeItem('studentName');
     navigate('/');
     toast({
-      title: "Logged Out",
-      description: "You have been successfully logged out."
+      title: 'Logged Out',
+      description: TOAST_MESSAGES.SUCCESS.LOGOUT,
     });
   };
 
@@ -146,18 +142,7 @@ const VoterDashboard = () => {
                 <p className="text-sm font-medium text-gray-700">{studentInfo.name}</p>
                 <p className="text-xs text-gray-500">{studentInfo.id}</p>
               </div>
-              <Button onClick={() => {
-                localStorage.removeItem('userRole');
-                localStorage.removeItem('studentId');
-                localStorage.removeItem('studentName');
-                localStorage.removeItem('isEligible');
-                localStorage.removeItem('hasVoted');
-                navigate('/');
-                toast({
-                  title: "Logged Out",
-                  description: "You have been successfully logged out."
-                });
-              }} variant="outline" size="sm">
+              <Button onClick={handleLogout} variant="outline" size="sm">
                 Logout
               </Button>
             </div>

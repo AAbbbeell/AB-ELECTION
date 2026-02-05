@@ -2,92 +2,44 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
 import { Vote, Users, User, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useStats } from '@/hooks/use-stats';
+import { StatCard } from '@/components/ui/stat-card';
 import CandidateManagement from '@/components/CandidateManagement';
 import VoterManagement from '@/components/VoterManagement';
 import ResultsView from '@/components/ResultsView';
-
-import { supabase } from '@/integrations/supabase/client';
+import { STORAGE_KEYS, USER_ROLES, TOAST_MESSAGES } from '@/constants';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [stats, setStats] = useState({
-    totalVoters: 0,
-    approvedVoters: 0,
-    pendingApproval: 0,
-    totalCandidates: 0,
-    totalVotes: 0
-  });
+  const { stats, fetchStats } = useStats();
   const [activeTab, setActiveTab] = useState('voters');
 
   useEffect(() => {
-    const userRole = localStorage.getItem('userRole');
-    if (userRole !== 'admin') {
+    const userRole = localStorage.getItem(STORAGE_KEYS.USER_ROLE);
+    if (userRole !== USER_ROLES.ADMIN) {
       navigate('/');
       return;
     }
     
     fetchStats();
-  }, [navigate]);
+  }, [navigate, fetchStats]);
 
   // Refresh stats when tab changes
   useEffect(() => {
     fetchStats();
-  }, [activeTab]);
-
-  const fetchStats = async () => {
-    try {
-      // Fetch students data
-      const { data: students, error: studentsError } = await supabase
-        .from('students')
-        .select('*');
-
-      if (studentsError) throw studentsError;
-
-      // Fetch candidates data
-      const { data: candidates, error: candidatesError } = await supabase
-        .from('candidates')
-        .select('*');
-
-      if (candidatesError) throw candidatesError;
-
-      // Fetch votes data
-      const { data: votes, error: votesError } = await supabase
-        .from('votes')
-        .select('*');
-
-      if (votesError) throw votesError;
-
-      const totalVoters = students?.length || 0;
-      const approvedVoters = students?.filter(s => s.is_eligible).length || 0;
-      const pendingApproval = students?.filter(s => !s.is_eligible).length || 0;
-      const totalCandidates = candidates?.length || 0;
-      const totalVotes = votes?.length || 0;
-
-      setStats({
-        totalVoters,
-        approvedVoters,
-        pendingApproval,
-        totalCandidates,
-        totalVotes
-      });
-    } catch (error) {
-      console.error('Error fetching stats:', error);
-    }
-  };
+  }, [activeTab, fetchStats]);
 
   const handleLogout = () => {
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('adminEmail');
+    localStorage.removeItem(STORAGE_KEYS.USER_ROLE);
+    localStorage.removeItem(STORAGE_KEYS.ADMIN_EMAIL);
     navigate('/');
     toast({
-      title: "Logged Out",
-      description: "You have been successfully logged out."
+      title: 'Logged Out',
+      description: TOAST_MESSAGES.SUCCESS.LOGOUT,
     });
   };
 
@@ -114,55 +66,39 @@ const AdminDashboard = () => {
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Stats Overview */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Students</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.totalVoters}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Eligible Voters</CardTitle>
-              <Check className="h-4 w-4 text-green-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-600">{stats.approvedVoters}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Not Eligible</CardTitle>
-              <User className="h-4 w-4 text-red-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-red-600">{stats.pendingApproval}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Candidates</CardTitle>
-              <User className="h-4 w-4 text-blue-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-blue-600">{stats.totalCandidates}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Votes Cast</CardTitle>
-              <Vote className="h-4 w-4 text-purple-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-purple-600">{stats.totalVotes}</div>
-            </CardContent>
-          </Card>
+          <StatCard 
+            title="Total Students" 
+            value={stats.totalVoters} 
+            icon={Users} 
+          />
+          <StatCard 
+            title="Eligible Voters" 
+            value={stats.approvedVoters} 
+            icon={Check} 
+            iconColor="text-green-600"
+            valueColor="text-green-600"
+          />
+          <StatCard 
+            title="Not Eligible" 
+            value={stats.pendingApproval} 
+            icon={User} 
+            iconColor="text-red-600"
+            valueColor="text-red-600"
+          />
+          <StatCard 
+            title="Candidates" 
+            value={stats.totalCandidates} 
+            icon={User} 
+            iconColor="text-blue-600"
+            valueColor="text-blue-600"
+          />
+          <StatCard 
+            title="Votes Cast" 
+            value={stats.totalVotes} 
+            icon={Vote} 
+            iconColor="text-purple-600"
+            valueColor="text-purple-600"
+          />
         </div>
 
         {/* Main Content */}

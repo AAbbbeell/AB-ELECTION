@@ -7,22 +7,8 @@ import { TrendingUp, Users, Vote, Award, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-
-interface VoteResult {
-  candidate_id: string;
-  candidate_name: string;
-  position: string;
-  department: string;
-  vote_count: number;
-  percentage: number;
-}
-
-interface OverallStats {
-  totalVoters: number;
-  totalVotes: number;
-  turnoutPercentage: number;
-  positionStats: { [key: string]: number };
-}
+import { VoteResult, OverallStats } from '@/types';
+import { TOAST_MESSAGES } from '@/constants';
 
 const ResultsView = () => {
   const { toast } = useToast();

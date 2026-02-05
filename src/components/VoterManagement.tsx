@@ -5,21 +5,9 @@ import { Input } from '@/components/ui/input';
 import { User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-
-
-
+import { Student } from '@/types';
 import { VoterTable } from './voter/VoterTable';
-
-interface Student {
-  id: string;
-  matric_number: string;
-  name: string;
-  department: string;
-  level: string;
-  email?: string;
-  is_eligible: boolean;
-  registered_at: string;
-}
+import { DEBOUNCE_DELAY, TOAST_MESSAGES } from '@/constants';
 
 interface VoterManagementProps {
   onStatsChange?: () => void;
@@ -51,9 +39,9 @@ const VoterManagement = ({ onStatsChange }: VoterManagementProps) => {
     } catch (error) {
       console.error('Error searching students:', error);
       toast({
-        title: "Error",
-        description: "Failed to search students",
-        variant: "destructive"
+        title: 'Error',
+        description: TOAST_MESSAGES.ERROR.FETCH_FAILED,
+        variant: 'destructive',
       });
     } finally {
       setIsLoading(false);
@@ -61,22 +49,19 @@ const VoterManagement = ({ onStatsChange }: VoterManagementProps) => {
   };
 
   const handleStudentUpdated = () => {
-    // Refresh the search results
     searchStudents(searchTerm);
-    // Refresh dashboard stats
     onStatsChange?.();
   };
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       searchStudents(searchTerm);
-    }, 300);
+    }, DEBOUNCE_DELAY);
 
     return () => clearTimeout(timeoutId);
   }, [searchTerm]);
 
   const filteredVoters = voters;
-
 
   return (
     <Card>
@@ -91,7 +76,6 @@ const VoterManagement = ({ onStatsChange }: VoterManagementProps) => {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {/* Search */}
           <div className="flex items-center space-x-2">
             <Input
               placeholder="Search by name, ID, or department..."
@@ -100,12 +84,10 @@ const VoterManagement = ({ onStatsChange }: VoterManagementProps) => {
               className="max-w-sm"
             />
             {isLoading && (
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary"></div>
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary" />
             )}
           </div>
 
-
-          {/* Voters Table */}
           <VoterTable voters={filteredVoters} onStudentUpdated={handleStudentUpdated} />
 
           {filteredVoters.length === 0 && searchTerm && (
