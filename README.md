@@ -1,4 +1,1 @@
-<<<<<<< HEAD
-=======
-
->>>>>>> 1dc047ad69154e5a1611e32ea38222ab7b247a1e
+Secure online voting platform for institutions, enabling verified voting via matric numbers with restricted access and an admin dashboard for transparency and real-time monitoring.
