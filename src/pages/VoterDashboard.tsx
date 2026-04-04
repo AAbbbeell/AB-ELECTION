@@ -7,7 +7,7 @@ import { Vote, User, Check, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import VotingInterface from '@/components/VotingInterface';
 import { supabase } from '@/integrations/supabase/client';
-import { STORAGE_KEYS, USER_ROLES, TOAST_MESSAGES } from '@/constants';
+import { STORAGE_KEYS, TOAST_MESSAGES } from '@/constants';
 
 const VoterDashboard = () => {
   const navigate = useNavigate();
@@ -21,26 +21,32 @@ const VoterDashboard = () => {
     isEligible: false
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [studentEmail, setStudentEmail] = useState('');
 
   useEffect(() => {
-    const userRole = localStorage.getItem(STORAGE_KEYS.USER_ROLE);
-    const studentId = localStorage.getItem(STORAGE_KEYS.STUDENT_ID);
-    
-    if (userRole !== USER_ROLES.STUDENT || !studentId) {
-      navigate('/');
-      return;
-    }
+    const verifySessionAndLoadStudent = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      const email = session?.user?.email?.trim().toLowerCase();
 
-    fetchStudentData(studentId);
+      if (!session || !email) {
+        navigate('/');
+        return;
+      }
+
+      setStudentEmail(email);
+      fetchStudentData(email);
+    };
+
+    verifySessionAndLoadStudent();
   }, [navigate]);
 
-  const fetchStudentData = async (matricNumber: string) => {
+  const fetchStudentData = async (email: string) => {
     try {
       setIsLoading(true);
       const { data: student, error } = await supabase
         .from('students')
         .select('*')
-        .eq('matric_number', matricNumber)
+        .eq('email', email)
         .single();
 
       if (error) throw error;
@@ -62,7 +68,8 @@ const VoterDashboard = () => {
           isEligible: student.is_eligible
         });
 
-        // Update localStorage with fresh data
+        localStorage.setItem(STORAGE_KEYS.USER_ROLE, 'student');
+        localStorage.setItem(STORAGE_KEYS.STUDENT_ID, student.matric_number);
         localStorage.setItem('hasVoted', hasVoted.toString());
         localStorage.setItem('isEligible', student.is_eligible.toString());
         localStorage.setItem('studentName', student.name);
@@ -83,8 +90,10 @@ const VoterDashboard = () => {
     try {
       setStudentInfo(prev => ({ ...prev, hasVoted: true }));
       localStorage.setItem('hasVoted', 'true');
-      
-      await fetchStudentData(studentInfo.id);
+
+      if (studentEmail) {
+        await fetchStudentData(studentEmail);
+      }
       
       toast({
         title: 'Vote Submitted',
@@ -100,7 +109,8 @@ const VoterDashboard = () => {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
     localStorage.removeItem('hasVoted');
     localStorage.removeItem('isEligible');

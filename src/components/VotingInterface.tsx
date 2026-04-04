@@ -126,21 +126,25 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
     setIsSubmitting(true);
     
     try {
-      const studentId = localStorage.getItem('studentId');
-      if (!studentId) {
-        throw new Error('Student ID not found');
+      const { data: { session } } = await supabase.auth.getSession();
+      const email = session?.user?.email?.trim().toLowerCase();
+
+      if (!session || !email) {
+        throw new Error('Authenticated session not found');
       }
 
-      // Get student's database ID
       const { data: studentData, error: studentError } = await supabase
         .from('students')
-        .select('id')
-        .eq('matric_number', studentId)
+        .select('id, is_eligible')
+        .eq('email', email)
         .single();
 
       if (studentError) throw studentError;
 
-      // Insert votes into database
+      if (!studentData.is_eligible) {
+        throw new Error('Voter is not eligible');
+      }
+
       const votesToInsert = [];
       
       for (const position of positions) {

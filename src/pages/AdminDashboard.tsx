@@ -10,22 +10,46 @@ import { StatCard } from '@/components/ui/stat-card';
 import CandidateManagement from '@/components/CandidateManagement';
 import VoterManagement from '@/components/VoterManagement';
 import ResultsView from '@/components/ResultsView';
-import { STORAGE_KEYS, USER_ROLES, TOAST_MESSAGES } from '@/constants';
+import { STORAGE_KEYS, TOAST_MESSAGES } from '@/constants';
+import { supabase } from '@/integrations/supabase/client';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { stats, fetchStats } = useStats();
   const [activeTab, setActiveTab] = useState('voters');
+  const [isAuthorizing, setIsAuthorizing] = useState(true);
+
+  const getAdminAllowlist = () => {
+    return (import.meta.env.VITE_ADMIN_EMAILS || '')
+      .split(',')
+      .map((value: string) => value.trim().toLowerCase())
+      .filter(Boolean);
+  };
 
   useEffect(() => {
-    const userRole = localStorage.getItem(STORAGE_KEYS.USER_ROLE);
-    if (userRole !== USER_ROLES.ADMIN) {
-      navigate('/');
-      return;
-    }
-    
-    fetchStats();
+    const verifyAdminAccess = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        const email = session?.user?.email?.toLowerCase() || '';
+        const adminAllowlist = getAdminAllowlist();
+
+        if (!session || !email || !adminAllowlist.includes(email)) {
+          await supabase.auth.signOut();
+          Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
+          navigate('/');
+          return;
+        }
+
+        localStorage.setItem(STORAGE_KEYS.USER_ROLE, 'admin');
+        localStorage.setItem(STORAGE_KEYS.ADMIN_EMAIL, email);
+        fetchStats();
+      } finally {
+        setIsAuthorizing(false);
+      }
+    };
+
+    verifyAdminAccess();
   }, [navigate, fetchStats]);
 
   // Refresh stats when tab changes
@@ -33,15 +57,26 @@ const AdminDashboard = () => {
     fetchStats();
   }, [activeTab, fetchStats]);
 
-  const handleLogout = () => {
-    localStorage.removeItem(STORAGE_KEYS.USER_ROLE);
-    localStorage.removeItem(STORAGE_KEYS.ADMIN_EMAIL);
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
     navigate('/');
     toast({
       title: 'Logged Out',
       description: TOAST_MESSAGES.SUCCESS.LOGOUT,
     });
   };
+
+  if (isAuthorizing) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-red-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Verifying admin access...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">

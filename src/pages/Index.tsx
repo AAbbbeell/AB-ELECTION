@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -12,17 +12,26 @@ import { supabase } from '@/integrations/supabase/client';
 
 const Index = () => {
   const [studentId, setStudentId] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [studentEmail, setStudentEmail] = useState('');
+  const [studentPassword, setStudentPassword] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const getAdminAllowlist = () => {
+    return (import.meta.env.VITE_ADMIN_EMAILS || '')
+      .split(',')
+      .map((value: string) => value.trim().toLowerCase())
+      .filter(Boolean);
+  };
+
   const handleStudentLogin = async () => {
-    if (!studentId) {
+    if (!studentId || !studentEmail || !studentPassword) {
       toast({
         title: "Error",
-        description: "Please enter your matric number",
+        description: "Please enter matric number, email, and password",
         variant: "destructive"
       });
       return;
@@ -30,23 +39,41 @@ const Index = () => {
 
     setIsLoading(true);
     try {
-      // Check if student exists and is registered
-      const { data: student, error } = await supabase
-        .from('students')
-        .select('*')
-        .eq('matric_number', studentId.toUpperCase())
-        .single();
+      await supabase.auth.signOut();
 
-      if (error || !student) {
+      const normalizedEmail = studentEmail.trim().toLowerCase();
+
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password: studentPassword,
+      });
+
+      if (authError) {
         toast({
           title: "Access Denied",
-          description: "Matric number not found. Only registered students can access the voting portal.",
+          description: "Invalid student credentials.",
           variant: "destructive"
         });
         return;
       }
 
-      // Store student info in localStorage for the session
+      const { data: student, error } = await supabase
+        .from('students')
+        .select('*')
+        .eq('matric_number', studentId.toUpperCase())
+        .eq('email', normalizedEmail)
+        .single();
+
+      if (error || !student) {
+        await supabase.auth.signOut();
+        toast({
+          title: "Access Denied",
+          description: "Student record not found for the supplied matric number and email.",
+          variant: "destructive"
+        });
+        return;
+      }
+
       localStorage.setItem('userRole', 'student');
       localStorage.setItem('studentId', student.matric_number);
       localStorage.setItem('studentName', student.name);
@@ -69,8 +96,8 @@ const Index = () => {
     }
   };
 
-  const handleAdminLogin = () => {
-    if (!email || !password) {
+  const handleAdminLogin = async () => {
+    if (!adminEmail || !adminPassword) {
       toast({
         title: "Error",
         description: "Please fill in all fields",
@@ -79,21 +106,53 @@ const Index = () => {
       return;
     }
 
-    // Mock admin authentication
-    if (email === "admin@university.edu" && password === "admin123") {
+    setIsLoading(true);
+
+    try {
+      await supabase.auth.signOut();
+
+      const normalizedEmail = adminEmail.trim().toLowerCase();
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password: adminPassword,
+      });
+
+      if (authError) {
+        toast({
+          title: "Admin Login Failed",
+          description: "Invalid admin credentials",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      const adminAllowlist = getAdminAllowlist();
+      if (!adminAllowlist.includes(normalizedEmail)) {
+        await supabase.auth.signOut();
+        toast({
+          title: "Unauthorized",
+          description: "Your account is not authorized for admin access.",
+          variant: "destructive"
+        });
+        return;
+      }
+
       localStorage.setItem('userRole', 'admin');
-      localStorage.setItem('adminEmail', email);
+      localStorage.setItem('adminEmail', normalizedEmail);
       navigate('/admin-dashboard');
       toast({
         title: "Admin Login Successful",
         description: "Welcome to the admin panel!"
       });
-    } else {
+    } catch (error) {
+      console.error('Admin login error:', error);
       toast({
         title: "Admin Login Failed",
-        description: "Invalid admin credentials",
+        description: "An error occurred during admin login.",
         variant: "destructive"
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -146,7 +205,7 @@ const Index = () => {
               <CardHeader>
                 <CardTitle className="text-xl">Student Access</CardTitle>
                 <CardDescription>
-                  Enter your matric number to access the voting portal
+                  Sign in with your student credentials to access voting
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -159,17 +218,42 @@ const Index = () => {
                     className="uppercase"
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="student-email">Student Email</Label>
+                  <Input
+                    id="student-email"
+                    type="email"
+                    value={studentEmail}
+                    onChange={(e) => setStudentEmail(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="student-password">Password</Label>
+                  <Input
+                    id="student-password"
+                    type="password"
+                    value={studentPassword}
+                    onChange={(e) => setStudentPassword(e.target.value)}
+                  />
+                </div>
                 <Button 
                   onClick={handleStudentLogin} 
                   className="w-full bg-blue-600 hover:bg-blue-700"
                   disabled={isLoading}
                 >
-                  {isLoading ? 'Verifying...' : 'Access Voting Portal'}
+                  {isLoading ? 'Signing in...' : 'Access Voting Portal'}
                 </Button>
+                <div className="text-center">
+                  <Link
+                    to="/forgot-password"
+                    className="text-sm text-blue-600 hover:text-blue-700 underline"
+                  >
+                    Forgot your password?
+                  </Link>
+                </div>
                 <div className="bg-blue-50 p-3 rounded-lg">
                   <p className="text-xs text-blue-700 text-center">
-                    <strong>Note:</strong> Only registered students can access the voting portal. 
-                    Your matric number must be in the election database.
+                    <strong>Note:</strong> You must use your registered student email and password.
                   </p>
                 </div>
               </CardContent>
@@ -193,8 +277,8 @@ const Index = () => {
                   <Input
                     id="admin-email"
                     type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    value={adminEmail}
+                    onChange={(e) => setAdminEmail(e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -202,13 +286,21 @@ const Index = () => {
                   <Input
                     id="admin-password"
                     type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
                   />
                 </div>
-                <Button onClick={handleAdminLogin} className="w-full bg-red-600 hover:bg-red-700">
-                  Admin Login
+                <Button onClick={handleAdminLogin} className="w-full bg-red-600 hover:bg-red-700" disabled={isLoading}>
+                  {isLoading ? 'Signing in...' : 'Admin Login'}
                 </Button>
+                <div className="text-center">
+                  <Link
+                    to="/forgot-password"
+                    className="text-sm text-red-600 hover:text-red-700 underline"
+                  >
+                    Forgot your password?
+                  </Link>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
