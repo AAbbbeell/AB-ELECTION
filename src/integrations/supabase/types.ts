@@ -139,7 +139,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_student_email_by_matric: {
+        Args: {
+          matric_input: string
+        }
+        Returns: string | null
+      }
+      is_admin_email_allowed: {
+        Args: {
+          target_email: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

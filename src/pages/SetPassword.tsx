@@ -18,6 +18,7 @@ const SetPassword = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [hasValidSession, setHasValidSession] = useState(false);
+  const [passwordSet, setPasswordSet] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -100,10 +101,11 @@ const SetPassword = () => {
 
       toast({
         title: 'Password Set',
-        description: 'Your password has been updated successfully. Please sign in.',
+        description: 'Your password has been updated successfully.',
       });
-
-      navigate('/');
+      setPassword('');
+      setConfirmPassword('');
+      setPasswordSet(true);
     } catch (error) {
       console.error('Failed to set password:', error);
       toast({
@@ -121,7 +123,7 @@ const SetPassword = () => {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4">
         <div className="text-center">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Verifying reset link...</p>
+          <p className="text-gray-600">Verifying link...</p>
         </div>
       </div>
     );
@@ -142,6 +144,22 @@ const SetPassword = () => {
               Back to Login
             </Button>
           </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (passwordSet) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4">
+        <Card className="w-full max-w-md border-0 shadow-lg">
+          <CardHeader>
+            <CardTitle>Password Created Successfully</CardTitle>
+            <CardDescription>
+              Your account password has been set successfully. You may now close this page.
+            </CardDescription>
+          </CardHeader>
+          <CardContent />
         </Card>
       </div>
     );

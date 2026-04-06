@@ -19,6 +19,7 @@ const AdminDashboard = () => {
   const { stats, fetchStats } = useStats();
   const [activeTab, setActiveTab] = useState('voters');
   const [isAuthorizing, setIsAuthorizing] = useState(true);
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
   const getAdminAllowlist = () => {
     return (import.meta.env.VITE_ADMIN_EMAILS || '')
@@ -27,35 +28,71 @@ const AdminDashboard = () => {
       .filter(Boolean);
   };
 
-  useEffect(() => {
-    const verifyAdminAccess = async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        const email = session?.user?.email?.toLowerCase() || '';
-        const adminAllowlist = getAdminAllowlist();
+  const verifyAdminAccess = async (): Promise<{ allowed: boolean; reason?: string }> => {
+    const { data: { session } } = await supabase.auth.getSession();
+    const email = session?.user?.email?.trim().toLowerCase() || '';
+    const adminAllowlist = getAdminAllowlist();
 
-        if (!session || !email || !adminAllowlist.includes(email)) {
+    if (!session || !email || !adminAllowlist.includes(email)) {
+      return { allowed: false, reason: 'Your admin session is missing or your email is not in the admin allowlist.' };
+    }
+
+    const { data: authUser, error: authUserError } = await supabase.auth.getUser();
+    if (authUserError || authUser.user?.email?.trim().toLowerCase() !== email) {
+      return { allowed: false, reason: 'Supabase Auth could not verify the current admin session.' };
+    }
+
+    const { data: isAllowed, error: adminTableError } = await supabase.rpc('is_admin_email_allowed', {
+      target_email: email,
+    });
+
+    if (adminTableError) {
+      console.error('Admin table verification error:', adminTableError);
+      return { allowed: false, reason: 'Could not verify admin table membership.' };
+    }
+
+    if (!isAllowed) {
+      return { allowed: false, reason: 'This email is not present in the admin table.' };
+    }
+
+    return { allowed: true };
+  };
+
+  useEffect(() => {
+    const runVerification = async () => {
+      try {
+        const { allowed } = await verifyAdminAccess();
+
+        if (!allowed) {
           await supabase.auth.signOut();
           Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
           navigate('/');
           return;
         }
 
+        const { data: { session } } = await supabase.auth.getSession();
+        const email = session?.user?.email?.trim().toLowerCase() || '';
+
         localStorage.setItem(STORAGE_KEYS.USER_ROLE, 'admin');
         localStorage.setItem(STORAGE_KEYS.ADMIN_EMAIL, email);
+        setIsAuthorized(true);
         fetchStats();
       } finally {
         setIsAuthorizing(false);
       }
     };
 
-    verifyAdminAccess();
+    runVerification();
   }, [navigate, fetchStats]);
 
   // Refresh stats when tab changes
   useEffect(() => {
+    if (!isAuthorized) {
+      return;
+    }
+
     fetchStats();
-  }, [activeTab, fetchStats]);
+  }, [activeTab, fetchStats, isAuthorized]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();

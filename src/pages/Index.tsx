@@ -12,7 +12,6 @@ import { supabase } from '@/integrations/supabase/client';
 
 const Index = () => {
   const [studentId, setStudentId] = useState('');
-  const [studentEmail, setStudentEmail] = useState('');
   const [studentPassword, setStudentPassword] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
@@ -27,11 +26,42 @@ const Index = () => {
       .filter(Boolean);
   };
 
+  const verifyAdminAccess = async (email: string): Promise<{ allowed: boolean; reason?: string }> => {
+    const adminAllowlist = getAdminAllowlist();
+    if (!adminAllowlist.includes(email)) {
+      return { allowed: false, reason: 'This email is not in the admin allowlist.' };
+    }
+
+    const { data: authUser, error: authUserError } = await supabase.auth.getUser();
+    if (authUserError || !authUser.user?.email) {
+      return { allowed: false, reason: 'Supabase Auth session could not be verified.' };
+    }
+
+    if (authUser.user.email.trim().toLowerCase() !== email) {
+      return { allowed: false, reason: 'The signed-in Auth email does not match the admin email entered.' };
+    }
+
+    const { data: isAllowed, error: adminTableError } = await supabase.rpc('is_admin_email_allowed', {
+      target_email: email,
+    });
+
+    if (adminTableError) {
+      console.error('Admin table verification error:', adminTableError);
+      return { allowed: false, reason: 'Could not verify admin table membership.' };
+    }
+
+    if (!isAllowed) {
+      return { allowed: false, reason: 'This email is not present in the admin table.' };
+    }
+
+    return { allowed: true };
+  };
+
   const handleStudentLogin = async () => {
-    if (!studentId || !studentEmail || !studentPassword) {
+    if (!studentId || !studentPassword) {
       toast({
         title: "Error",
-        description: "Please enter matric number, email, and password",
+        description: "Please enter matric number and password",
         variant: "destructive"
       });
       return;
@@ -40,6 +70,25 @@ const Index = () => {
     setIsLoading(true);
     try {
       await supabase.auth.signOut();
+      const normalizedMatric = studentId.trim().toUpperCase();
+      const genericStudentAuthError = 'Invalid matric number or password.';
+
+      const { data: studentEmail, error: studentEmailError } = await supabase.rpc('get_student_email_by_matric', {
+        matric_input: normalizedMatric,
+      });
+
+      if (studentEmailError || !studentEmail) {
+        console.warn('Student login blocked at matric lookup stage.', {
+          matric: normalizedMatric,
+          hasRpcError: Boolean(studentEmailError),
+        });
+        toast({
+          title: "Access Denied",
+          description: genericStudentAuthError,
+          variant: "destructive"
+        });
+        return;
+      }
 
       const normalizedEmail = studentEmail.trim().toLowerCase();
 
@@ -49,9 +98,14 @@ const Index = () => {
       });
 
       if (authError) {
+        console.warn('Student login blocked at auth stage.', {
+          matric: normalizedMatric,
+          email: normalizedEmail,
+          authCode: authError.code,
+        });
         toast({
           title: "Access Denied",
-          description: "Invalid student credentials.",
+          description: genericStudentAuthError,
           variant: "destructive"
         });
         return;
@@ -60,15 +114,20 @@ const Index = () => {
       const { data: student, error } = await supabase
         .from('students')
         .select('*')
-        .eq('matric_number', studentId.toUpperCase())
+        .eq('matric_number', normalizedMatric)
         .eq('email', normalizedEmail)
         .single();
 
       if (error || !student) {
         await supabase.auth.signOut();
+        console.warn('Student login blocked at profile verification stage.', {
+          matric: normalizedMatric,
+          email: normalizedEmail,
+          hasProfileError: Boolean(error),
+        });
         toast({
           title: "Access Denied",
-          description: "Student record not found for the supplied matric number and email.",
+          description: genericStudentAuthError,
           variant: "destructive"
         });
         return;
@@ -126,12 +185,12 @@ const Index = () => {
         return;
       }
 
-      const adminAllowlist = getAdminAllowlist();
-      if (!adminAllowlist.includes(normalizedEmail)) {
+      const { allowed, reason } = await verifyAdminAccess(normalizedEmail);
+      if (!allowed) {
         await supabase.auth.signOut();
         toast({
           title: "Unauthorized",
-          description: "Your account is not authorized for admin access.",
+          description: reason || "Your account is not authorized for admin access.",
           variant: "destructive"
         });
         return;
@@ -219,15 +278,6 @@ const Index = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="student-email">Student Email</Label>
-                  <Input
-                    id="student-email"
-                    type="email"
-                    value={studentEmail}
-                    onChange={(e) => setStudentEmail(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
                   <Label htmlFor="student-password">Password</Label>
                   <Input
                     id="student-password"
@@ -253,7 +303,7 @@ const Index = () => {
                 </div>
                 <div className="bg-blue-50 p-3 rounded-lg">
                   <p className="text-xs text-blue-700 text-center">
-                    <strong>Note:</strong> You must use your registered student email and password.
+                    <strong>Note:</strong> Sign in with your matric number and password.
                   </p>
                 </div>
               </CardContent>

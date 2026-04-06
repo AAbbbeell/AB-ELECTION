@@ -18,6 +18,8 @@ CREATE OR REPLACE FUNCTION public.is_admin_user()
 RETURNS BOOLEAN
 LANGUAGE sql
 STABLE
+SECURITY DEFINER
+SET search_path = public
 AS $$
   SELECT EXISTS (
     SELECT 1
@@ -25,6 +27,26 @@ AS $$
     WHERE lower(au.email) = lower(coalesce(auth.jwt() ->> 'email', ''))
   );
 $$;
+
+GRANT EXECUTE ON FUNCTION public.is_admin_user() TO anon;
+GRANT EXECUTE ON FUNCTION public.is_admin_user() TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.is_admin_email_allowed(target_email TEXT)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.admin_users au
+    WHERE lower(au.email) = lower(coalesce(target_email, ''))
+  );
+$$;
+
+GRANT EXECUTE ON FUNCTION public.is_admin_email_allowed(TEXT) TO anon;
+GRANT EXECUTE ON FUNCTION public.is_admin_email_allowed(TEXT) TO authenticated;
 
 DROP POLICY IF EXISTS "Admin users can view admin list" ON public.admin_users;
 DROP POLICY IF EXISTS "Admin users can manage admin list" ON public.admin_users;
@@ -45,6 +67,11 @@ CREATE POLICY "Admin users can manage admin list"
 -- ---------------------------------------------------------------------------
 -- Students policies
 -- ---------------------------------------------------------------------------
+DROP POLICY IF EXISTS "Admins can view all students" ON public.students;
+DROP POLICY IF EXISTS "Students can view own profile" ON public.students;
+DROP POLICY IF EXISTS "Admins can insert students" ON public.students;
+DROP POLICY IF EXISTS "Admins can update students" ON public.students;
+DROP POLICY IF EXISTS "Admins can delete students" ON public.students;
 DROP POLICY IF EXISTS "Anyone can view students for login" ON public.students;
 DROP POLICY IF EXISTS "Anyone can register students" ON public.students;
 DROP POLICY IF EXISTS "Anyone can update students" ON public.students;
@@ -88,6 +115,8 @@ CREATE POLICY "Admins can delete students"
 -- ---------------------------------------------------------------------------
 -- Candidates policies
 -- ---------------------------------------------------------------------------
+DROP POLICY IF EXISTS "Authenticated users can view approved candidates" ON public.candidates;
+DROP POLICY IF EXISTS "Admins can manage candidates" ON public.candidates;
 DROP POLICY IF EXISTS "Anyone can view approved candidates" ON public.candidates;
 DROP POLICY IF EXISTS "Allow all operations on candidates" ON public.candidates;
 
@@ -107,6 +136,11 @@ CREATE POLICY "Admins can manage candidates"
 -- ---------------------------------------------------------------------------
 -- Votes policies
 -- ---------------------------------------------------------------------------
+DROP POLICY IF EXISTS "Admins can view all votes" ON public.votes;
+DROP POLICY IF EXISTS "Students can view own votes" ON public.votes;
+DROP POLICY IF EXISTS "Students can insert own eligible votes" ON public.votes;
+DROP POLICY IF EXISTS "Admins can update votes" ON public.votes;
+DROP POLICY IF EXISTS "Admins can delete votes" ON public.votes;
 DROP POLICY IF EXISTS "Allow public vote insertion" ON public.votes;
 DROP POLICY IF EXISTS "Allow public vote viewing" ON public.votes;
 DROP POLICY IF EXISTS "Allow public vote updates" ON public.votes;
