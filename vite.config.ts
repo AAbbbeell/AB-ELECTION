@@ -13,21 +13,37 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (!id.includes("node_modules")) return;
+          const normalizedId = id.replace(/\\/g, "/");
+          if (!normalizedId.includes("/node_modules/")) return;
 
-          if (id.includes("react") || id.includes("react-dom") || id.includes("react-router-dom")) {
+          if (
+            normalizedId.includes("/node_modules/react/") ||
+            normalizedId.includes("/node_modules/react-dom/") ||
+            normalizedId.includes("/node_modules/react-router/") ||
+            normalizedId.includes("/node_modules/react-router-dom/")
+          ) {
             return "react-vendor";
           }
 
-          if (id.includes("@supabase") || id.includes("@tanstack/react-query")) {
+          if (
+            normalizedId.includes("/node_modules/@supabase/") ||
+            normalizedId.includes("/node_modules/@tanstack/react-query/")
+          ) {
             return "data-vendor";
           }
 
-          if (id.includes("xlsx") || id.includes("recharts") || id.includes("date-fns")) {
+          if (
+            normalizedId.includes("/node_modules/xlsx/") ||
+            normalizedId.includes("/node_modules/recharts/") ||
+            normalizedId.includes("/node_modules/date-fns/")
+          ) {
             return "charts-export-vendor";
           }
 
-          if (id.includes("@radix-ui") || id.includes("lucide-react")) {
+          if (
+            normalizedId.includes("/node_modules/@radix-ui/") ||
+            normalizedId.includes("/node_modules/lucide-react/")
+          ) {
             return "ui-vendor";
           }
 
