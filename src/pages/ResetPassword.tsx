@@ -139,11 +139,6 @@ const ResetPassword = () => {
               This password reset link is no longer valid. Request a new reset email and try again.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Button onClick={() => navigate('/forgot-password')} className="w-full">
-              Request New Reset Link
-            </Button>
-          </CardContent>
         </Card>
       </div>
     );
