@@ -17,7 +17,6 @@ interface Vote {
   candidate_id: string;
   position: string;
   voted_at: string;
-  created_by: string | null;
   voter_name: string;
   voter_matric: string;
   candidate_name: string;
@@ -51,9 +50,13 @@ const VoteManagement = () => {
       const { data: votesData, error } = await supabase
         .from('votes')
         .select(`
-          *,
-          students!votes_voter_id_fkey(name, matric_number),
-          candidates!votes_candidate_id_fkey(name)
+          id,
+          voter_id,
+          candidate_id,
+          position,
+          voted_at,
+          students(name, matric_number),
+          candidates(name)
         `)
         .order('voted_at', { ascending: false });
 
@@ -65,7 +68,6 @@ const VoteManagement = () => {
         candidate_id: vote.candidate_id,
         position: vote.position,
         voted_at: vote.voted_at,
-        created_by: vote.created_at, // Using created_at since created_by doesn't exist
         voter_name: vote.students?.name || 'Unknown',
         voter_matric: vote.students?.matric_number || 'Unknown',
         candidate_name: vote.candidates?.name || 'Unknown'
@@ -241,11 +243,7 @@ const VoteManagement = () => {
                         {new Date(vote.voted_at).toLocaleDateString()} {new Date(vote.voted_at).toLocaleTimeString()}
                       </TableCell>
                       <TableCell>
-                        {vote.created_by ? (
-                          <Badge variant="outline">Admin Modified</Badge>
-                        ) : (
-                          <span className="text-gray-500">Original</span>
-                        )}
+                        <Badge variant="outline">Recorded</Badge>
                       </TableCell>
                       <TableCell>
                         <div className="flex space-x-2">

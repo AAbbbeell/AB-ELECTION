@@ -9,6 +9,8 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const Index = lazy(() => import("./pages/Index"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const ResultsAnalytics = lazy(() => import("./pages/ResultsAnalytics"));
+const ResultsLogin = lazy(() => import("./pages/ResultsLogin"));
 const VoterDashboard = lazy(() => import("./pages/VoterDashboard"));
 const SetPassword = lazy(() => import("./pages/SetPassword.tsx"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword.tsx"));
@@ -37,6 +39,8 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/admin-dashboard" element={<AdminDashboard />} />
+              <Route path="/results-login" element={<ResultsLogin />} />
+              <Route path="/admin-results" element={<ResultsAnalytics />} />
               <Route path="/voter-dashboard" element={<VoterDashboard />} />
               <Route path="/set-password" element={<SetPassword />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />

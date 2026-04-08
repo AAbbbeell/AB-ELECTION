@@ -104,6 +104,75 @@ export const useCandidates = () => {
     }
   }, [loadCandidates, toast]);
 
+  const addCandidate = useCallback(async (
+    candidate: Omit<Candidate, 'id'>
+  ) => {
+    try {
+      const { error } = await supabase
+        .from('candidates')
+        .insert({
+          name: candidate.name,
+          student_id: candidate.studentId,
+          position: candidate.position,
+          department: candidate.department,
+          manifesto: candidate.manifesto || null,
+          status: candidate.status,
+        });
+
+      if (error) throw error;
+
+      toast({
+        title: 'Candidate Added',
+        description: 'New candidate has been added successfully.',
+      });
+
+      await loadCandidates();
+    } catch (err) {
+      console.error('Error adding candidate:', err);
+      toast({
+        title: 'Error',
+        description: 'Failed to create candidate.',
+        variant: 'destructive',
+      });
+    }
+  }, [loadCandidates, toast]);
+
+  const updateCandidate = useCallback(async (
+    candidateId: string,
+    candidate: Omit<Candidate, 'id'>
+  ) => {
+    try {
+      const { error } = await supabase
+        .from('candidates')
+        .update({
+          name: candidate.name,
+          student_id: candidate.studentId,
+          position: candidate.position,
+          department: candidate.department,
+          manifesto: candidate.manifesto || null,
+          status: candidate.status,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', candidateId);
+
+      if (error) throw error;
+
+      toast({
+        title: 'Candidate Updated',
+        description: 'Candidate details have been updated.',
+      });
+
+      await loadCandidates();
+    } catch (err) {
+      console.error('Error updating candidate:', err);
+      toast({
+        title: 'Error',
+        description: TOAST_MESSAGES.ERROR.UPDATE_FAILED,
+        variant: 'destructive',
+      });
+    }
+  }, [loadCandidates, toast]);
+
   // Set up real-time subscription
   useEffect(() => {
     loadCandidates();
@@ -129,6 +198,8 @@ export const useCandidates = () => {
     isLoading,
     error,
     loadCandidates,
+    addCandidate,
+    updateCandidate,
     updateCandidateStatus,
     deleteCandidate,
     refetch: loadCandidates,

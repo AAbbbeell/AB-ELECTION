@@ -101,7 +101,7 @@ const SetPassword = () => {
 
       toast({
         title: 'Password Set',
-        description: 'Your password has been updated successfully.',
+        description: 'Your password has been set successfully.',
       });
       setPassword('');
       setConfirmPassword('');
@@ -136,14 +136,9 @@ const SetPassword = () => {
           <CardHeader>
             <CardTitle>Invalid or Expired Link</CardTitle>
             <CardDescription>
-              This password setup link is no longer valid. Request a new invite or reset email.
+              This password setup link is no longer valid.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Button onClick={() => navigate('/')} className="w-full">
-              Back to Login
-            </Button>
-          </CardContent>
         </Card>
       </div>
     );

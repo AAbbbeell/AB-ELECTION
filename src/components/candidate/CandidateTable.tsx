@@ -2,18 +2,22 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Pencil } from 'lucide-react';
 import { Candidate } from '@/types/candidate';
 
 interface CandidateTableProps {
   candidates: Candidate[];
   searchTerm: string;
   onSearchChange: (term: string) => void;
+  onEditCandidate?: (candidate: Candidate) => void;
 }
 
 const CandidateTable = ({ 
   candidates, 
   searchTerm, 
-  onSearchChange
+  onSearchChange,
+  onEditCandidate
 }: CandidateTableProps) => {
   const filteredCandidates = candidates.filter(candidate =>
     candidate.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -57,6 +61,7 @@ const CandidateTable = ({
               <TableHead>Position</TableHead>
               <TableHead>Department</TableHead>
               <TableHead>Status</TableHead>
+              {onEditCandidate && <TableHead className="text-right">Actions</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -67,6 +72,18 @@ const CandidateTable = ({
                 <TableCell>{candidate.position}</TableCell>
                 <TableCell>{candidate.department}</TableCell>
                 <TableCell>{getStatusBadge(candidate.status)}</TableCell>
+                {onEditCandidate && (
+                  <TableCell className="text-right">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onEditCandidate(candidate)}
+                    >
+                      <Pencil className="h-4 w-4 mr-1" />
+                      Edit
+                    </Button>
+                  </TableCell>
+                )}
               </TableRow>
             ))}
           </TableBody>

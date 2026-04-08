@@ -13,7 +13,6 @@ interface Vote {
   candidate_id: string;
   position: string;
   voted_at: string;
-  created_by: string | null;
   voter_name: string;
   voter_matric: string;
   candidate_name: string;
@@ -76,8 +75,7 @@ const EditVoteDialog = ({ vote, onClose, onVoteUpdated }: EditVoteDialogProps) =
       const { error } = await supabase
         .from('votes')
         .update({
-          candidate_id: selectedCandidateId,
-          created_by: 'admin' // In a real app, this would be the actual admin user ID
+          candidate_id: selectedCandidateId
         })
         .eq('id', vote.id);
 

@@ -32,12 +32,12 @@ const AddVoteDialog = ({ onClose, onVoteAdded }: AddVoteDialogProps) => {
   const [selectedCandidateId, setSelectedCandidateId] = useState('');
   const [students, setStudents] = useState<Student[]>([]);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [positions, setPositions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-
-  const positions = ['President', 'Vice President', 'Secretary', 'Treasurer'];
 
   useEffect(() => {
     fetchStudents();
+    fetchPositions();
   }, []);
 
   useEffect(() => {
@@ -85,6 +85,28 @@ const AddVoteDialog = ({ onClose, onVoteAdded }: AddVoteDialogProps) => {
     }
   };
 
+  const fetchPositions = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('candidates')
+        .select('position')
+        .eq('status', 'approved')
+        .order('position');
+
+      if (error) throw error;
+
+      const uniquePositions = Array.from(new Set((data || []).map((c) => c.position))).filter(Boolean);
+      setPositions(uniquePositions);
+    } catch (error) {
+      console.error('Error fetching positions:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to load positions',
+        variant: 'destructive'
+      });
+    }
+  };
+
   const handleSave = async () => {
     if (!selectedStudentId || !selectedPosition || !selectedCandidateId) {
       toast({
@@ -124,8 +146,7 @@ const AddVoteDialog = ({ onClose, onVoteAdded }: AddVoteDialogProps) => {
         .insert({
           voter_id: selectedStudentId,
           candidate_id: selectedCandidateId,
-          position: selectedPosition,
-          created_by: 'admin' // In a real app, this would be the actual admin user ID
+          position: selectedPosition
         });
 
       if (error) throw error;

@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Candidate, CANDIDATE_POSITIONS } from '@/types/candidate';
 
 interface AddCandidateDialogProps {
-  onAddCandidate: (candidate: Omit<Candidate, 'id' | 'status'>) => void;
+  onAddCandidate: (candidate: Omit<Candidate, 'id'>) => void;
 }
 
 const AddCandidateDialog = ({ onAddCandidate }: AddCandidateDialogProps) => {
@@ -22,7 +22,8 @@ const AddCandidateDialog = ({ onAddCandidate }: AddCandidateDialogProps) => {
     studentId: '',
     position: '',
     department: '',
-    manifesto: ''
+    manifesto: '',
+    status: 'pending' as Candidate['status'],
   });
 
   const handleAddCandidate = () => {
@@ -41,7 +42,8 @@ const AddCandidateDialog = ({ onAddCandidate }: AddCandidateDialogProps) => {
       studentId: '',
       position: '',
       department: '',
-      manifesto: ''
+      manifesto: '',
+      status: 'pending',
     });
     setIsOpen(false);
 
@@ -118,6 +120,22 @@ const AddCandidateDialog = ({ onAddCandidate }: AddCandidateDialogProps) => {
               placeholder="Candidate's manifesto and goals"
               rows={3}
             />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="status">Status</Label>
+            <Select
+              value={newCandidate.status}
+              onValueChange={(value: Candidate['status']) => setNewCandidate(prev => ({ ...prev, status: value }))}
+            >
+              <SelectTrigger id="status">
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="approved">Approved</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
         <div className="flex justify-end space-x-2">

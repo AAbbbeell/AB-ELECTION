@@ -9,7 +9,7 @@ import { useStats } from '@/hooks/use-stats';
 import { StatCard } from '@/components/ui/stat-card';
 import CandidateManagement from '@/components/CandidateManagement';
 import VoterManagement from '@/components/VoterManagement';
-import ResultsView from '@/components/ResultsView';
+import AuthUsersList from '@/components/AuthUsersList';
 import { STORAGE_KEYS, TOAST_MESSAGES } from '@/constants';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -17,7 +17,6 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { stats, fetchStats } = useStats();
-  const [activeTab, setActiveTab] = useState('voters');
   const [isAuthorizing, setIsAuthorizing] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
 
@@ -85,15 +84,6 @@ const AdminDashboard = () => {
     runVerification();
   }, [navigate, fetchStats]);
 
-  // Refresh stats when tab changes
-  useEffect(() => {
-    if (!isAuthorized) {
-      return;
-    }
-
-    fetchStats();
-  }, [activeTab, fetchStats, isAuthorized]);
-
   const handleLogout = async () => {
     await supabase.auth.signOut();
     Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
@@ -120,17 +110,22 @@ const AdminDashboard = () => {
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
+          <div className="flex justify-between items-center py-4 gap-4 flex-wrap">
             <div className="flex items-center space-x-3">
-              <Vote className="h-6 w-6 text-red-600" />
+
               <div>
                 <h1 className="text-xl font-bold text-gray-900">Admin Dashboard</h1>
                 <p className="text-sm text-gray-500">Election Management System</p>
               </div>
             </div>
-            <Button onClick={handleLogout} variant="outline">
-              Logout
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button onClick={() => navigate('/results-login')} variant="outline">
+                Results & Analytics
+              </Button>
+              <Button onClick={handleLogout} variant="outline">
+                Logout
+              </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -174,11 +169,11 @@ const AdminDashboard = () => {
         </div>
 
         {/* Main Content */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <Tabs defaultValue="voters" className="space-y-6">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="voters">Student Management</TabsTrigger>
             <TabsTrigger value="candidates">Candidate Management</TabsTrigger>
-            <TabsTrigger value="results">Results & Analytics</TabsTrigger>
+            <TabsTrigger value="auth-users">Authenticated Users</TabsTrigger>
           </TabsList>
 
           <TabsContent value="voters">
@@ -189,9 +184,8 @@ const AdminDashboard = () => {
             <CandidateManagement />
           </TabsContent>
 
-
-          <TabsContent value="results">
-            <ResultsView />
+          <TabsContent value="auth-users">
+            <AuthUsersList />
           </TabsContent>
         </Tabs>
       </div>

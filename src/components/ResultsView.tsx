@@ -33,10 +33,12 @@ const ResultsView = () => {
       const { data: votesData, error: votesError } = await supabase
         .from('votes')
         .select(`
+          id,
           candidate_id,
           position,
           voter_id,
-          candidates!votes_candidate_id_fkey(name, department, position)
+          voted_at,
+          candidates(name, department, position)
         `);
 
       if (votesError) throw votesError;
@@ -61,13 +63,22 @@ const ResultsView = () => {
       if (studentsError) throw studentsError;
 
       // Process vote results
-      const votesByCandidate: { [key: string]: { candidate_name: string; position: string; department: string; count: number } } = {};
+      const votesByCandidate: {
+        [key: string]: {
+          candidate_id: string;
+          candidate_name: string;
+          position: string;
+          department: string;
+          count: number;
+        };
+      } = {};
       const positionTotals: { [key: string]: number } = {};
 
       (votesData || []).forEach(vote => {
         const key = `${vote.candidate_id}-${vote.position}`;
         if (!votesByCandidate[key]) {
           votesByCandidate[key] = {
+            candidate_id: vote.candidate_id,
             candidate_name: vote.candidates?.name || 'Unknown',
             position: vote.position,
             department: vote.candidates?.department || 'Unknown',
@@ -79,11 +90,10 @@ const ResultsView = () => {
       });
 
       // Convert to results array with percentages
-      const resultsArray: VoteResult[] = Object.entries(votesByCandidate).map(([key, data]) => {
-        const [candidate_id] = key.split('-');
+      const resultsArray: VoteResult[] = Object.values(votesByCandidate).map((data) => {
         const totalVotesForPosition = positionTotals[data.position] || 1;
         return {
-          candidate_id,
+          candidate_id: data.candidate_id,
           candidate_name: data.candidate_name,
           position: data.position,
           department: data.department,

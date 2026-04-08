@@ -139,6 +139,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_authenticated_users: {
+        Args: Record<string, never>
+        Returns: Array<{
+          email: string
+          created_at: string
+        }>
+      }
       get_student_email_by_matric: {
         Args: {
           matric_input: string

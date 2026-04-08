@@ -351,6 +351,14 @@ const Index = () => {
                     Forgot your password?
                   </Link>
                 </div>
+                <div className="text-center">
+                  <Link
+                    to="/results-login"
+                    className="text-sm text-gray-700 hover:text-gray-900 underline"
+                  >
+                    Super Admin Results Login
+                  </Link>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

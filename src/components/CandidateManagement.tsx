@@ -5,10 +5,15 @@ import { User } from 'lucide-react';
 import { useCandidates } from '@/hooks/use-candidates';
 import CandidateOverview from '@/components/candidate/CandidateOverview';
 import CandidateTable from '@/components/candidate/CandidateTable';
+import AddCandidateDialog from '@/components/candidate/AddCandidateDialog';
+import EditCandidateDialog from '@/components/candidate/EditCandidateDialog';
+import { Candidate } from '@/types/candidate';
 
 const CandidateManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const { candidates, isLoading } = useCandidates();
+  const [editingCandidate, setEditingCandidate] = useState<Candidate | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const { candidates, isLoading, addCandidate, updateCandidate } = useCandidates();
 
   if (isLoading) {
     return (
@@ -32,6 +37,7 @@ const CandidateManagement = () => {
               <User className="h-5 w-5" />
               <span>Candidate Management</span>
             </div>
+            <AddCandidateDialog onAddCandidate={addCandidate} />
           </CardTitle>
           <CardDescription>
             Manage candidates for all election positions
@@ -42,6 +48,17 @@ const CandidateManagement = () => {
             candidates={candidates}
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
+            onEditCandidate={(candidate) => {
+              setEditingCandidate(candidate);
+              setIsEditDialogOpen(true);
+            }}
+          />
+
+          <EditCandidateDialog
+            candidate={editingCandidate}
+            isOpen={isEditDialogOpen}
+            onOpenChange={setIsEditDialogOpen}
+            onSave={updateCandidate}
           />
         </CardContent>
       </Card>
