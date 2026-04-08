@@ -323,4 +323,4 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
 };
 
 export default VotingInterface;
-.scnn
+.scnnn
