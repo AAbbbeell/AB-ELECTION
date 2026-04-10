@@ -287,4 +287,4 @@ const ResultsAnalytics = () => {
 };
 
 export default ResultsAnalytics;
-''
+'
