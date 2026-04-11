@@ -10,6 +10,7 @@ import { Mail, Copy, Download } from 'lucide-react';
 interface AuthUser {
   email: string;
   created_at: string;
+  last_sign_in_at: string | null;
 }
 
 const MIGRATION_HINT = 'Auth users RPC is missing. Run latest Supabase migrations.';
@@ -41,11 +42,12 @@ const AuthUsersList = () => {
       }
 
       if (data) {
-        const normalizedUsers = (data as Array<{ email: string | null; created_at: string }>)
+        const normalizedUsers = (data as Array<{ email: string | null; created_at: string; last_sign_in_at: string | null }>)
           .filter((user) => Boolean(user.email))
           .map((user) => ({
             email: user.email as string,
             created_at: user.created_at,
+            last_sign_in_at: user.last_sign_in_at,
           }));
 
         setAuthUsers(normalizedUsers);
@@ -84,9 +86,9 @@ const AuthUsersList = () => {
   };
 
   const downloadCsv = () => {
-    const headers = 'Email,Created At\n';
+    const headers = 'Email,Created At,Last Signed In At\n';
     const rows = authUsers
-      .map(u => `"${u.email}","${new Date(u.created_at).toLocaleString()}"`)
+      .map(u => `"${u.email}","${formatDate(u.created_at)}","${formatDate(u.last_sign_in_at)}"`)
       .join('\n');
     const csv = headers + rows;
 
@@ -106,7 +108,8 @@ const AuthUsersList = () => {
     });
   };
 
-  const formatDate = (dateString: string) => {
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return 'Never';
     return new Date(dateString).toLocaleString();
   };
 
@@ -165,6 +168,7 @@ const AuthUsersList = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Email</TableHead>
+                  <TableHead className="text-right">Last Signed In At</TableHead>
                   <TableHead className="text-right">Created At</TableHead>
                 </TableRow>
               </TableHeader>
@@ -172,6 +176,9 @@ const AuthUsersList = () => {
                 {filteredUsers.map((user, idx) => (
                   <TableRow key={idx}>
                     <TableCell className="font-medium">{user.email}</TableCell>
+                    <TableCell className="text-right text-sm text-gray-500">
+                      {formatDate(user.last_sign_in_at)}
+                    </TableCell>
                     <TableCell className="text-right text-sm text-gray-500">
                       {formatDate(user.created_at)}
                     </TableCell>

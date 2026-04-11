@@ -144,6 +144,7 @@ export type Database = {
         Returns: Array<{
           email: string
           created_at: string
+          last_sign_in_at: string | null
         }>
       }
       get_student_email_by_matric: {

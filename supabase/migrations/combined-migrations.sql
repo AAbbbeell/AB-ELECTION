@@ -116,14 +116,16 @@ $$;
 GRANT EXECUTE ON FUNCTION public.get_student_email_by_matric(TEXT) TO anon;
 GRANT EXECUTE ON FUNCTION public.get_student_email_by_matric(TEXT) TO authenticated;
 
+DROP FUNCTION IF EXISTS public.get_authenticated_users();
+
 CREATE OR REPLACE FUNCTION public.get_authenticated_users()
-RETURNS TABLE(email TEXT, created_at TIMESTAMP WITH TIME ZONE)
+RETURNS TABLE(email TEXT, created_at TIMESTAMP WITH TIME ZONE, last_sign_in_at TIMESTAMP WITH TIME ZONE)
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = public
 AS $$
-  SELECT au.email::text, au.created_at
+  SELECT au.email::text, au.created_at, au.last_sign_in_at
   FROM auth.users au
   WHERE public.is_admin_user()
     AND au.email IS NOT NULL
