@@ -6,15 +6,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Vote, Users, Shield } from 'lucide-react';
+import { Vote, Users, Shield, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
 const Index = () => {
   const [studentId, setStudentId] = useState('');
   const [studentPassword, setStudentPassword] = useState('');
+  const [showStudentPassword, setShowStudentPassword] = useState(false);
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
+  const [showAdminPassword, setShowAdminPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -216,185 +218,202 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <div className="flex items-center space-x-3">
-              <Vote className="h-8 w-8 text-blue-600" />
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">AB ELECTION</h1>
-                <p className="text-sm text-gray-500">University Student Elections</p>
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-cyan-50 to-amber-50">
+      <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-cyan-200/50 blur-3xl" />
+      <div className="pointer-events-none absolute top-24 -right-24 h-80 w-80 rounded-full bg-amber-200/50 blur-3xl" />
+
+      <header className="relative border-b border-slate-200/70 bg-white/80 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-slate-900 text-white shadow-sm">
+              <Vote className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">AB ELECTION</h1>
+              <p className="text-xs text-slate-500 sm:text-sm">University Student Elections</p>
+            </div>
+          </div>
+          <div className="hidden text-right sm:block">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Developed by</p>
+            <p className="text-sm font-semibold text-slate-700">SOYAMA ABEL EMEKU</p>
+          </div>
+        </div>
+      </header>
+
+      <main className="relative mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <section className="grid items-start gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="space-y-8">
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-cyan-700 shadow-sm">
+              <Shield className="h-3.5 w-3.5" />
+              Secure Campus Voting
+            </div>
+
+            <div className="space-y-4">
+              <h2 className="max-w-xl text-4xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-5xl">
+                A cleaner way to run student elections.
+              </h2>
+              <p className="max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                Transparent voting, role-based access, and straightforward management for your student government process.
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Security</p>
+                <p className="mt-2 text-sm text-slate-700">One authenticated vote per eligible student.</p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Administration</p>
+                <p className="mt-2 text-sm text-slate-700">Quick oversight of candidates, voters, and results.</p>
               </div>
             </div>
-            <div className="text-right">
-              <p className="text-sm font-medium text-gray-700">Developed by</p>
-              <p className="text-xs text-gray-500">SOYAMA ABEL EMEKU</p>
-            </div>
           </div>
-        </div>
-      </div>
 
-      {/* Main Content */}
-      <div className="max-w-4xl mx-auto px-4 py-12">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-gray-900 mb-4">
-            Welcome to the Student Election Portal
-          </h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Secure, transparent, and efficient voting system for university student government elections.
-          </p>
-        </div>
+          <Card className="border-slate-200/80 bg-white/95 shadow-xl shadow-slate-200/70 backdrop-blur">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-2xl tracking-tight text-slate-900">Portal Access</CardTitle>
+              <CardDescription className="text-slate-600">
+                Sign in as a student or election administrator.
+              </CardDescription>
+            </CardHeader>
 
-        <Tabs defaultValue="student" className="w-full max-w-2xl mx-auto">
-          <TabsList className="grid w-full grid-cols-2 mb-8">
-            <TabsTrigger value="student" className="flex items-center space-x-2">
-              <Users className="h-4 w-4" />
-              <span>Student Portal</span>
-            </TabsTrigger>
-            <TabsTrigger value="admin" className="flex items-center space-x-2">
-              <Shield className="h-4 w-4" />
-              <span>Admin Portal</span>
-            </TabsTrigger>
-          </TabsList>
+            <CardContent>
+              <Tabs defaultValue="student" className="w-full">
+                <TabsList className="mb-6 grid h-auto w-full grid-cols-2 rounded-xl bg-slate-100 p-1">
+                  <TabsTrigger value="student" className="flex items-center gap-2 rounded-lg text-slate-700 data-[state=active]:bg-white data-[state=active]:text-slate-900">
+                    <Users className="h-4 w-4" />
+                    Student
+                  </TabsTrigger>
+                  <TabsTrigger value="admin" className="flex items-center gap-2 rounded-lg text-slate-700 data-[state=active]:bg-white data-[state=active]:text-slate-900">
+                    <Shield className="h-4 w-4" />
+                    Admin
+                  </TabsTrigger>
+                </TabsList>
 
-          <TabsContent value="student">
-            <Card className="border-0 shadow-lg max-w-md mx-auto">
-              <CardHeader>
-                <CardTitle className="text-xl">Student Access</CardTitle>
-                <CardDescription>
-                  Sign in with your student credentials to access voting
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="student-id">Matric Number</Label>
-                  <Input
-                    id="student-id"
-                    value={studentId}
-                    onChange={(e) => setStudentId(e.target.value)}
-                    className="uppercase"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="student-password">Password</Label>
-                  <Input
-                    id="student-password"
-                    type="password"
-                    value={studentPassword}
-                    onChange={(e) => setStudentPassword(e.target.value)}
-                  />
-                </div>
-                <Button 
-                  onClick={handleStudentLogin} 
-                  className="w-full bg-blue-600 hover:bg-blue-700"
-                  disabled={isLoading}
-                >
-                  {isLoading ? 'Signing in...' : 'Access Voting Portal'}
-                </Button>
-                <div className="text-center">
-                  <Link
-                    to="/forgot-password"
-                    className="text-sm text-blue-600 hover:text-blue-700 underline"
-                  >
-                    Forgot your password?
-                  </Link>
-                </div>
-                <div className="bg-blue-50 p-3 rounded-lg">
-                  <p className="text-xs text-blue-700 text-center">
-                    <strong>Note:</strong> Sign in with your matric number and password.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
+                <TabsContent value="student" className="mt-0">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="student-id">Matric Number</Label>
+                      <Input
+                        id="student-id"
+                        value={studentId}
+                        onChange={(e) => setStudentId(e.target.value)}
+                        className="uppercase"
+                        placeholder="e.g. ABU/CSC/22/001"
+                      />
+                    </div>
 
-          <TabsContent value="admin">
-            <Card className="border-0 shadow-lg max-w-md mx-auto">
-              <CardHeader className="text-center">
-                <CardTitle className="text-xl flex items-center justify-center space-x-2">
-                  <Shield className="h-5 w-5" />
-                  <span>Admin Access</span>
-                </CardTitle>
-                <CardDescription>
-                  Secure access for election administrators
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="admin-email">Admin Email</Label>
-                  <Input
-                    id="admin-email"
-                    type="email"
-                    value={adminEmail}
-                    onChange={(e) => setAdminEmail(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="admin-password">Password</Label>
-                  <Input
-                    id="admin-password"
-                    type="password"
-                    value={adminPassword}
-                    onChange={(e) => setAdminPassword(e.target.value)}
-                  />
-                </div>
-                <Button onClick={handleAdminLogin} className="w-full bg-red-600 hover:bg-red-700" disabled={isLoading}>
-                  {isLoading ? 'Signing in...' : 'Admin Login'}
-                </Button>
-                <div className="text-center">
-                  <Link
-                    to="/forgot-password"
-                    className="text-sm text-red-600 hover:text-red-700 underline"
-                  >
-                    Forgot your password?
-                  </Link>
-                </div>
-                <div className="text-center">
-                  <Link
-                    to="/results-login"
-                    className="text-sm text-gray-700 hover:text-gray-900 underline"
-                  >
-                    Super Admin Results Login
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+                    <div className="space-y-2">
+                      <Label htmlFor="student-password">Password</Label>
+                      <div className="relative">
+                        <Input
+                          id="student-password"
+                          type={showStudentPassword ? 'text' : 'password'}
+                          value={studentPassword}
+                          onChange={(e) => setStudentPassword(e.target.value)}
+                          className="pr-10"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowStudentPassword((prev) => !prev)}
+                          className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700"
+                          aria-label={showStudentPassword ? 'Hide password' : 'Show password'}
+                        >
+                          {showStudentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                    </div>
 
-        {/* Features Section */}
-        <div className="mt-16 grid md:grid-cols-3 gap-8">
-          <div className="text-center">
-            <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Vote className="h-8 w-8 text-blue-600" />
+                    <Button
+                      onClick={handleStudentLogin}
+                      className="w-full bg-cyan-700 text-white hover:bg-cyan-800"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? 'Signing in...' : 'Access Voting Portal'}
+                    </Button>
+
+                    <div className="text-center">
+                      <Link to="/forgot-password" className="text-sm font-medium text-cyan-700 underline-offset-4 hover:underline">
+                        Forgot your password?
+                      </Link>
+                    </div>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="admin" className="mt-0">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="admin-email">Admin Email</Label>
+                      <Input
+                        id="admin-email"
+                        type="email"
+                        value={adminEmail}
+                        onChange={(e) => setAdminEmail(e.target.value)}
+                        placeholder="name@school.edu"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="admin-password">Password</Label>
+                      <div className="relative">
+                        <Input
+                          id="admin-password"
+                          type={showAdminPassword ? 'text' : 'password'}
+                          value={adminPassword}
+                          onChange={(e) => setAdminPassword(e.target.value)}
+                          className="pr-10"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowAdminPassword((prev) => !prev)}
+                          className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700"
+                          aria-label={showAdminPassword ? 'Hide password' : 'Show password'}
+                        >
+                          {showAdminPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <Button
+                      onClick={handleAdminLogin}
+                      className="w-full bg-slate-900 text-white hover:bg-slate-800"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? 'Signing in...' : 'Admin Login'}
+                    </Button>
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+          </Card>
+        </section>
+
+        <section className="mt-10 grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm">
+            <div className="mb-3 inline-flex rounded-lg bg-cyan-100 p-2 text-cyan-700">
+              <Vote className="h-5 w-5" />
             </div>
-            <h3 className="text-lg font-semibold mb-2">Secure Voting</h3>
-            <p className="text-gray-600">
-              One vote per student with verification to prevent double voting
-            </p>
+            <h3 className="text-base font-semibold text-slate-900">Secure Voting</h3>
+            <p className="mt-1 text-sm text-slate-600">One vote per student with strong verification checks.</p>
           </div>
-          <div className="text-center">
-            <div className="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Users className="h-8 w-8 text-green-600" />
+
+          <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm">
+            <div className="mb-3 inline-flex rounded-lg bg-emerald-100 p-2 text-emerald-700">
+              <Users className="h-5 w-5" />
             </div>
-            <h3 className="text-lg font-semibold mb-2">Registered Students Only</h3>
-            <p className="text-gray-600">
-              Only verified and registered students can participate in elections
-            </p>
+            <h3 className="text-base font-semibold text-slate-900">Verified Access</h3>
+            <p className="mt-1 text-sm text-slate-600">Only registered and eligible students can participate.</p>
           </div>
-          <div className="text-center">
-            <div className="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Shield className="h-8 w-8 text-purple-600" />
+
+          <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm">
+            <div className="mb-3 inline-flex rounded-lg bg-amber-100 p-2 text-amber-700">
+              <Shield className="h-5 w-5" />
             </div>
-            <h3 className="text-lg font-semibold mb-2">Admin Control</h3>
-            <p className="text-gray-600">
-              Complete management of candidates, voters, and election results
-            </p>
+            <h3 className="text-base font-semibold text-slate-900">Full Admin Control</h3>
+            <p className="mt-1 text-sm text-slate-600">Manage candidates, monitor ballots, and publish outcomes.</p>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
     </div>
   );
 };
