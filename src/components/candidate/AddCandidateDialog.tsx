@@ -152,4 +152,3 @@ const AddCandidateDialog = ({ onAddCandidate }: AddCandidateDialogProps) => {
 };
 
 export default AddCandidateDialog;
-12334645
