@@ -176,4 +176,4 @@ const EditCandidateDialog = ({
 };
 
 export default EditCandidateDialog;
-12
+1223
