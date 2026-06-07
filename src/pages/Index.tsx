@@ -10,6 +10,9 @@ import { Vote, Users, Shield, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
+
 const Index = () => {
   const [studentId, setStudentId] = useState('');
   const [studentPassword, setStudentPassword] = useState('');
@@ -18,8 +21,32 @@ const Index = () => {
   const [adminPassword, setAdminPassword] = useState('');
   const [showAdminPassword, setShowAdminPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [loginAttempts, setLoginAttempts] = useState(0);
+  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  const checkRateLimit = (): boolean => {
+    if (lockedUntil && Date.now() < lockedUntil) {
+      const waitSec = Math.ceil((lockedUntil - Date.now()) / 1000);
+      toast({
+        title: "Too Many Attempts",
+        description: `Account temporarily locked. Try again in ${waitSec} seconds.`,
+        variant: "destructive"
+      });
+      return false;
+    }
+    return true;
+  };
+
+  const recordFailedAttempt = () => {
+    const newAttempts = loginAttempts + 1;
+    setLoginAttempts(newAttempts);
+    if (newAttempts >= MAX_LOGIN_ATTEMPTS) {
+      setLockedUntil(Date.now() + LOCKOUT_DURATION_MS);
+      setLoginAttempts(0);
+    }
+  };
 
   const getAdminAllowlist = () => {
     return (import.meta.env.VITE_ADMIN_EMAILS || '')
@@ -60,6 +87,7 @@ const Index = () => {
   };
 
   const handleStudentLogin = async () => {
+    if (!checkRateLimit()) return;
     if (!studentId || !studentPassword) {
       toast({
         title: "Error",
@@ -80,10 +108,7 @@ const Index = () => {
       });
 
       if (studentEmailError || !studentEmail) {
-        console.warn('Student login blocked at matric lookup stage.', {
-          matric: normalizedMatric,
-          hasRpcError: Boolean(studentEmailError),
-        });
+        recordFailedAttempt();
         toast({
           title: "Access Denied",
           description: genericStudentAuthError,
@@ -100,14 +125,8 @@ const Index = () => {
       });
 
       if (authError) {
-        console.warn('Student login blocked at auth stage.', {
-          matric: normalizedMatric,
-          email: normalizedEmail,
-          authCode: authError.code,
-        });
+        recordFailedAttempt();
         toast({
-          title: "Access Denied",
-          description: genericStudentAuthError,
           variant: "destructive"
         });
         return;
@@ -122,11 +141,7 @@ const Index = () => {
 
       if (error || !student) {
         await supabase.auth.signOut();
-        console.warn('Student login blocked at profile verification stage.', {
-          matric: normalizedMatric,
-          email: normalizedEmail,
-          hasProfileError: Boolean(error),
-        });
+        recordFailedAttempt();
         toast({
           title: "Access Denied",
           description: genericStudentAuthError,
@@ -140,13 +155,15 @@ const Index = () => {
       localStorage.setItem('studentName', student.name);
       localStorage.setItem('isEligible', student.is_eligible.toString());
       
+      setLoginAttempts(0);
+      setLockedUntil(null);
       navigate('/voter-dashboard');
       toast({
         title: "Login Successful",
         description: `Welcome ${student.name}!`
       });
     } catch (error) {
-      console.error('Login error:', error);
+      recordFailedAttempt();
       toast({
         title: "Login Failed",
         description: "An error occurred. Please try again.",
@@ -158,6 +175,7 @@ const Index = () => {
   };
 
   const handleAdminLogin = async () => {
+    if (!checkRateLimit()) return;
     if (!adminEmail || !adminPassword) {
       toast({
         title: "Error",
@@ -179,8 +197,8 @@ const Index = () => {
       });
 
       if (authError) {
+        recordFailedAttempt();
         toast({
-          title: "Admin Login Failed",
           description: "Invalid admin credentials",
           variant: "destructive"
         });
@@ -190,6 +208,7 @@ const Index = () => {
       const { allowed, reason } = await verifyAdminAccess(normalizedEmail);
       if (!allowed) {
         await supabase.auth.signOut();
+        recordFailedAttempt();
         toast({
           title: "Unauthorized",
           description: reason || "Your account is not authorized for admin access.",
@@ -206,7 +225,6 @@ const Index = () => {
         description: "Welcome to the admin panel!"
       });
     } catch (error) {
-      console.error('Admin login error:', error);
       toast({
         title: "Admin Login Failed",
         description: "An error occurred during admin login.",

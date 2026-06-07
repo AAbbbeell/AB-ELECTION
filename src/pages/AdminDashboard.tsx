@@ -12,6 +12,7 @@ import VoterManagement from '@/components/VoterManagement';
 import AuthUsersList from '@/components/AuthUsersList';
 import { STORAGE_KEYS, TOAST_MESSAGES } from '@/constants';
 import { supabase } from '@/integrations/supabase/client';
+import { useSessionTimeout } from '@/hooks/use-session-timeout';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -19,6 +20,8 @@ const AdminDashboard = () => {
   const { stats, fetchStats } = useStats();
   const [isAuthorizing, setIsAuthorizing] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
+
+  useSessionTimeout();
 
   const getAdminAllowlist = () => {
     return (import.meta.env.VITE_ADMIN_EMAILS || '')
@@ -46,7 +49,6 @@ const AdminDashboard = () => {
     });
 
     if (adminTableError) {
-      console.error('Admin table verification error:', adminTableError);
       return { allowed: false, reason: 'Could not verify admin table membership.' };
     }
 

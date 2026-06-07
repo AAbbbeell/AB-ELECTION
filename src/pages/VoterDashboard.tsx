@@ -8,10 +8,13 @@ import { useToast } from '@/hooks/use-toast';
 import VotingInterface from '@/components/VotingInterface';
 import { supabase } from '@/integrations/supabase/client';
 import { STORAGE_KEYS, TOAST_MESSAGES } from '@/constants';
+import { useSessionTimeout } from '@/hooks/use-session-timeout';
 
 const VoterDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  useSessionTimeout();
   const [studentInfo, setStudentInfo] = useState({
     id: '',
     name: '',
@@ -75,7 +78,6 @@ const VoterDashboard = () => {
         localStorage.setItem('studentName', student.name);
       }
     } catch (error) {
-      console.error('Error fetching student data:', error);
       toast({
         title: 'Error',
         description: TOAST_MESSAGES.ERROR.FETCH_FAILED,

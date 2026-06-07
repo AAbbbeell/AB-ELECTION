@@ -28,16 +28,17 @@ const VoterManagement = ({ onStatsChange }: VoterManagementProps) => {
 
     setIsLoading(true);
     try {
+      const sanitizedQuery = searchQuery.replace(/[%_\\]/g, '\\$&').slice(0, 100);
       const { data, error } = await supabase
         .from('students')
         .select('*')
-        .or(`name.ilike.%${searchQuery}%,matric_number.ilike.%${searchQuery}%,department.ilike.%${searchQuery}%`)
-        .order('registered_at', { ascending: false });
+        .or(`name.ilike.%${sanitizedQuery}%,matric_number.ilike.%${sanitizedQuery}%,department.ilike.%${sanitizedQuery}%`)
+        .order('registered_at', { ascending: false })
+        .limit(100);
 
       if (error) throw error;
       setVoters(data || []);
     } catch (error) {
-      console.error('Error searching students:', error);
       toast({
         title: 'Error',
         description: TOAST_MESSAGES.ERROR.FETCH_FAILED,

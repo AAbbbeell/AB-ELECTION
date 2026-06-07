@@ -170,19 +170,12 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
       const skippedCount = positions.filter(pos => !votes[pos.key] || votes[pos.key] === '').length;
       const votedCount = votedPositions.length;
 
-      console.log('Votes submitted:', {
-        votes,
-        votedPositions: votedCount,
-        skippedPositions: skippedCount
-      });
-      
       onVoteSubmitted();
       toast({
         title: "Vote Submitted Successfully!",
         description: `You voted for ${votedCount} position(s) and skipped ${skippedCount} position(s). Thank you for participating!`
       });
     } catch (error) {
-      console.error('Error submitting votes:', error);
       toast({
         title: "Error",
         description: "Failed to submit votes. Please try again.",

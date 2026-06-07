@@ -10,8 +10,6 @@ const CandidateOverview = ({ candidates }: CandidateOverviewProps) => {
   // Get unique positions from actual candidate data
   const getUniquePositions = () => {
     const positions = [...new Set(candidates.map(c => c.position))];
-    console.log('All candidates:', candidates);
-    console.log('Unique positions found:', positions);
     return positions.sort(); // Sort alphabetically for consistent display
   };
 
