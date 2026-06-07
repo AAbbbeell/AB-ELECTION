@@ -9,6 +9,7 @@ import { Mail, Copy, Download } from 'lucide-react';
 
 interface AuthUser {
   email: string;
+  matric_number: string | null;
   created_at: string;
   last_sign_in_at: string | null;
 }
@@ -48,10 +49,28 @@ const AuthUsersList = () => {
             email: user.email as string,
             created_at: user.created_at,
             last_sign_in_at: user.last_sign_in_at,
+            matric_number: null as string | null,
           }));
 
-        setAuthUsers(normalizedUsers);
-        setFilteredUsers(normalizedUsers);
+        // Fetch matric numbers for all emails in one query
+        const emails = normalizedUsers.map((u) => u.email);
+        const { data: students } = await supabase
+          .from('students')
+          .select('email, matric_number')
+          .in('email', emails);
+
+        const matricMap: Record<string, string> = {};
+        (students || []).forEach((s) => {
+          if (s.email) matricMap[s.email] = s.matric_number;
+        });
+
+        const withMatric = normalizedUsers.map((u) => ({
+          ...u,
+          matric_number: matricMap[u.email] ?? null,
+        }));
+
+        setAuthUsers(withMatric);
+        setFilteredUsers(withMatric);
       }
     } catch (error) {
       console.error('Error:', error);
@@ -71,7 +90,8 @@ const AuthUsersList = () => {
 
   useEffect(() => {
     const filtered = authUsers.filter(user =>
-      user.email.toLowerCase().includes(searchTerm.toLowerCase())
+      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (user.matric_number || '').toLowerCase().includes(searchTerm.toLowerCase())
     );
     setFilteredUsers(filtered);
   }, [searchTerm, authUsers]);
@@ -86,9 +106,9 @@ const AuthUsersList = () => {
   };
 
   const downloadCsv = () => {
-    const headers = 'Email,Created At,Last Signed In At\n';
+    const headers = 'Email,Matric Number,Created At,Last Signed In At\n';
     const rows = authUsers
-      .map(u => `"${u.email}","${formatDate(u.created_at)}","${formatDate(u.last_sign_in_at)}"`)
+      .map(u => `"${u.email}","${u.matric_number || 'N/A'}","${formatDate(u.created_at)}","${formatDate(u.last_sign_in_at)}"`)
       .join('\n');
     const csv = headers + rows;
 
@@ -151,7 +171,7 @@ const AuthUsersList = () => {
       <CardContent className="space-y-4">
         <div>
           <Input
-            placeholder="Search by email..."
+            placeholder="Search by email or matric number..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             disabled={isLoading}
@@ -168,6 +188,7 @@ const AuthUsersList = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Email</TableHead>
+                  <TableHead>Matric Number</TableHead>
                   <TableHead className="text-right">Last Signed In At</TableHead>
                   <TableHead className="text-right">Created At</TableHead>
                 </TableRow>
@@ -176,6 +197,9 @@ const AuthUsersList = () => {
                 {filteredUsers.map((user, idx) => (
                   <TableRow key={idx}>
                     <TableCell className="font-medium">{user.email}</TableCell>
+                    <TableCell className="text-sm font-mono">
+                      {user.matric_number ?? <span className="text-gray-400 italic">—</span>}
+                    </TableCell>
                     <TableCell className="text-right text-sm text-gray-500">
                       {formatDate(user.last_sign_in_at)}
                     </TableCell>

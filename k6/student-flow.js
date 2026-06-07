@@ -14,9 +14,9 @@ const voteAttempts     = new Counter('vote_attempts');
 // ---------------------------------------------------------------------------
 // Config — pass via: k6 run -e SUPABASE_URL=... -e ANON_KEY=... script
 // ---------------------------------------------------------------------------
-const BASE_URL  = __ENV.SUPABASE_URL  || 'https://your-project.supabase.co';
-const ANON_KEY  = __ENV.ANON_KEY      || '';
-const SITE_URL  = __ENV.SITE_URL      || 'https://your-site.vercel.app';
+const BASE_URL  = __ENV.SUPABASE_URL  || 'https://vojhacxlhymvlfxouyba.supabase.co';
+const ANON_KEY  = __ENV.ANON_KEY      || 'sb_publishable_Rm_m-TV3EpZSPI3O4pHADw_5tIAVM_h';
+const SITE_URL  = __ENV.SITE_URL      || 'http://localhost:8080';
 
 // Test student credentials — must exist in your DB
 const TEST_EMAIL    = __ENV.TEST_EMAIL    || 'teststudent@university.edu';
@@ -42,16 +42,16 @@ export const options = {
         { duration: '2m',  target: 50  },  // hold
         { duration: '30s', target: 0   },  // ramp down
       ],
-      gracefulRampDown: '10s',
+      gracefulRampDown: '10s',  // allow in-flight requests to finish during ramp down
     },
   },
   thresholds: {
     http_req_duration:        ['p(95)<2000'],  // 95% of requests under 2s
     http_req_failed:          ['rate<0.05'],   // less than 5% failure rate
-    login_duration:           ['p(95)<3000'],
-    candidate_fetch_duration: ['p(95)<1500'],
-    vote_submit_duration:     ['p(95)<2000'],
-    error_rate:               ['rate<0.05'],
+    login_duration:           ['p(95)<3000'],  // 95% of logins should be under 3s
+    candidate_fetch_duration: ['p(95)<1500'],  // 95% of candidate fetches should be under 1.5s
+    vote_submit_duration:     ['p(95)<2000'],  // 95% of vote submissions should be under 2s
+    error_rate:               ['rate<0.05'],   // less than 5% error rate
   },
 };
 
@@ -133,7 +133,7 @@ export default function () {
       `${BASE_URL}/rest/v1/votes?voter_id=eq.${studentId}&select=id,position`,
       { headers: authed }
     );
-    check(votesRes, {
+    const votesOk = check(votesRes, {
       'votes check 200': (r) => r.status === 200,
     });
   }

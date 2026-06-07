@@ -7,8 +7,8 @@ import { Rate } from 'k6/metrics';
 
 const errorRate = new Rate('error_rate');
 
-const BASE_URL = __ENV.SUPABASE_URL || 'https://your-project.supabase.co';
-const ANON_KEY = __ENV.ANON_KEY     || '';
+const BASE_URL = __ENV.SUPABASE_URL || 'https://vojhacxlhymvlfxouyba.supabase.co';
+const ANON_KEY = __ENV.ANON_KEY     || 'sb_publishable_Rm_m-TV3EpZSPI3O4pHADw_5tIAVM_h';
 const headers  = { 'apikey': ANON_KEY, 'Content-Type': 'application/json' };
 
 export const options = {
