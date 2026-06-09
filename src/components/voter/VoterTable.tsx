@@ -94,4 +94,4 @@ export const VoterTable = ({ voters, onStudentUpdated }: VoterTableProps) => {
     </div>
   );
 };
-1234
+12345
