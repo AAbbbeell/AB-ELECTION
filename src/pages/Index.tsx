@@ -236,24 +236,7 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <div className="flex items-center space-x-3">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">AB ELECTION</h1>
-                <p className="text-sm text-gray-500">University Student Elections</p>
-              </div>
-            </div>
-            <div className="text-right">
-              <p className="text-sm font-medium text-gray-700">Developed by</p>
-              <p className="text-xs text-gray-500">SOYAMA ABEL EMEKU</p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
 
       {/* Main Content */}
       <div className="max-w-4xl mx-auto px-4 py-12">
@@ -266,20 +249,20 @@ const Index = () => {
           </p>
         </div>
 
-        <Tabs defaultValue="student" className="w-full max-w-2xl mx-auto">
+        <Tabs defaultValue="student" className="w-full max-w-md mx-auto">
           <TabsList className="grid w-full grid-cols-2 mb-8">
             <TabsTrigger value="student" className="flex items-center space-x-2">
               <Users className="h-4 w-4" />
-              <span>Student Portal</span>
+              <span>Student</span>
             </TabsTrigger>
             <TabsTrigger value="admin" className="flex items-center space-x-2">
               <Shield className="h-4 w-4" />
-              <span>Admin Portal</span>
+              <span>Admin</span>
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="student">
-            <Card className="border-0 shadow-lg max-w-md mx-auto">
+            <Card className="border-0 shadow-lg">
               <CardHeader>
                 <CardTitle className="text-xl">Student Access</CardTitle>
                 <CardDescription>
@@ -323,28 +306,14 @@ const Index = () => {
                 >
                   {isLoading ? 'Signing in...' : 'Access Voting Portal'}
                 </Button>
-                <div className="text-center">
-                  <Link
-                    to="/forgot-password"
-                    className="text-sm text-blue-600 hover:text-blue-700 underline"
-                  >
-                    Forgot your password?
-                  </Link>
-                </div>
-                <div className="bg-blue-50 p-3 rounded-lg">
-                  <p className="text-xs text-blue-700 text-center">
-                    <strong>Note:</strong> Sign in with your matric number and password.
-                  </p>
-                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="admin">
-            <Card className="border-0 shadow-lg max-w-md mx-auto">
-              <CardHeader className="text-center">
-                <CardTitle className="text-xl flex items-center justify-center space-x-2">
-                  <Shield className="h-5 w-5" />
+            <Card className="border-0 shadow-lg">
+              <CardHeader className="">
+                <CardTitle className="text-xl flex  space-x-2">
                   <span>Admin Access</span>
                 </CardTitle>
                 <CardDescription>
@@ -389,36 +358,6 @@ const Index = () => {
           </TabsContent>
         </Tabs>
 
-        {/* Features Section */}
-        <div className="mt-16 grid md:grid-cols-3 gap-8">
-          <div className="text-center">
-            <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Vote className="h-8 w-8 text-blue-600" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">Secure Voting</h3>
-            <p className="text-gray-600">
-              One vote per student with verification to prevent double voting
-            </p>
-          </div>
-          <div className="text-center">
-            <div className="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Users className="h-8 w-8 text-green-600" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">Registered Students Only</h3>
-            <p className="text-gray-600">
-              Only verified and registered students can participate in elections
-            </p>
-          </div>
-          <div className="text-center">
-            <div className="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Shield className="h-8 w-8 text-purple-600" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">Admin Control</h3>
-            <p className="text-gray-600">
-              Complete management of candidates, voters, and election results
-            </p>
-          </div>
-        </div>
       </div>
     </div>
   );
