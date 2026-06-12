@@ -142,7 +142,6 @@ const VoterDashboard = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center space-x-3">
-              <Vote className="h-6 w-6 text-blue-600" />
               <div>
                 <h1 className="text-xl font-bold text-gray-900">Student Voting Portal</h1>
                 <p className="text-sm text-gray-500">University Student Elections</p>
@@ -233,7 +232,7 @@ const VoterDashboard = () => {
                 Your voter registration is currently under review by the election committee.
               </p>
               <p className="text-sm text-gray-500">
-                Please check back later or contact the student affairs office for more information.
+                Please check back later.
               </p>
               <Badge variant="outline" className="text-yellow-600 border-yellow-600">
                 Awaiting Admin Approval

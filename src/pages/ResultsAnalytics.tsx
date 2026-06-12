@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Vote, Check, User, Users } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useStats } from '@/hooks/use-stats';
 import { StatCard } from '@/components/ui/stat-card';
@@ -209,33 +208,25 @@ const ResultsAnalytics = () => {
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-          <StatCard title="Total Students" value={stats.totalVoters} icon={Users} />
+          <StatCard title="Total Students" value={stats.totalVoters} />
           <StatCard
             title="Eligible Voters"
             value={stats.approvedVoters}
-            icon={Check}
-            iconColor="text-green-600"
             valueColor="text-green-600"
           />
           <StatCard
             title="Not Eligible"
             value={stats.pendingApproval}
-            icon={User}
-            iconColor="text-red-600"
             valueColor="text-red-600"
           />
           <StatCard
             title="Candidates"
             value={stats.totalCandidates}
-            icon={User}
-            iconColor="text-blue-600"
             valueColor="text-blue-600"
           />
           <StatCard
             title="Votes Cast"
             value={stats.totalVotes}
-            icon={Vote}
-            iconColor="text-purple-600"
             valueColor="text-purple-600"
           />
         </div>

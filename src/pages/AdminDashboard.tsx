@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Vote, Users, User, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useStats } from '@/hooks/use-stats';
 import { StatCard } from '@/components/ui/stat-card';
@@ -138,34 +137,25 @@ const AdminDashboard = () => {
           <StatCard 
             title="Total Students" 
             value={stats.totalVoters} 
-            icon={Users} 
           />
           <StatCard 
             title="Eligible Voters" 
             value={stats.approvedVoters} 
-            icon={Check} 
-            iconColor="text-green-600"
             valueColor="text-green-600"
           />
           <StatCard 
             title="Not Eligible" 
             value={stats.pendingApproval} 
-            icon={User} 
-            iconColor="text-red-600"
             valueColor="text-red-600"
           />
           <StatCard 
             title="Candidates" 
             value={stats.totalCandidates} 
-            icon={User} 
-            iconColor="text-blue-600"
             valueColor="text-blue-600"
           />
           <StatCard 
             title="Votes Cast" 
             value={stats.totalVotes} 
-            icon={Vote} 
-            iconColor="text-purple-600"
             valueColor="text-purple-600"
           />
         </div>

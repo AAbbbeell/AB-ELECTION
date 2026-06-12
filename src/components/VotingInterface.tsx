@@ -201,7 +201,6 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
       <Card className="border-0 shadow-lg">
         <CardHeader className="text-center">
           <CardTitle className="flex items-center justify-center space-x-2 text-green-600">
-            <Check className="h-6 w-6" />
             <span>Vote Successfully Submitted</span>
           </CardTitle>
           <CardDescription>
@@ -210,7 +209,6 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
         </CardHeader>
         <CardContent className="text-center">
           <div className="bg-green-50 border border-green-200 rounded-lg p-6">
-            <Vote className="h-12 w-12 text-green-600 mx-auto mb-4" />
             <p className="text-green-800 font-medium">
               Your vote is secure and has been counted in the election results.
             </p>
@@ -228,7 +226,6 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
       <Card className="border-0 shadow-lg">
         <CardHeader>
           <CardTitle className="flex items-center space-x-2">
-            <Vote className="h-5 w-5 text-blue-600" />
             <span>Cast Your Vote</span>
           </CardTitle>
           <CardDescription>
@@ -305,7 +302,6 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
               className="bg-blue-600 hover:bg-blue-700 px-8 py-3 text-lg"
               size="lg"
             >
-              <Vote className="h-5 w-5 mr-2" />
               {isSubmitting ? 'Submitting...' : 'Submit My Vote'}
             </Button>
           </div>
