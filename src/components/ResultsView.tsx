@@ -313,4 +313,3 @@ const ResultsView = () => {
 };
 
 export default ResultsView;
-123456
