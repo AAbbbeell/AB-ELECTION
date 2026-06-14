@@ -301,9 +301,9 @@ const ResultsView = () => {
                       </div>
                       <Progress value={result.percentage} className="h-2" />
                     </div>
-                  ))}
+                  ))} 
                 </div>
-              )}
+              )} 
             </CardContent>
           </Card>
         );
