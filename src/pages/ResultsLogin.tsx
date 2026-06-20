@@ -112,15 +112,15 @@ const ResultsLogin = () => {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-600 text-white shadow-lg shadow-red-600/30">
             <Shield className="h-7 w-7" />
           </div>
-          <CardTitle className="text-2xl font-bold">Super Admin Results Login</CardTitle>
+          <CardTitle className="text-2xl font-bold">Admin Results Login</CardTitle>
           <CardDescription>
-            Only approved super admin accounts can open the results and analytics page.
+            Only approved admin accounts can open the results and analytics page.
           </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="admin-email">Super Admin Email</Label>
+            <Label htmlFor="admin-email">Admin Email</Label>
             <Input
               id="admin-email"
               type="email"
@@ -143,7 +143,7 @@ const ResultsLogin = () => {
             {isLoading ? 'Signing in...' : 'Open Results Dashboard'}
           </Button>
           <div className="rounded-lg bg-red-50 px-3 py-2 text-center text-xs text-red-700">
-            Results access is restricted to the super admin allowlist configured in your environment.
+            Results access is restricted to accounts in the admin users table.
           </div>
         </CardContent>
       </Card>

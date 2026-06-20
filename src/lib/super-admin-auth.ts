@@ -1,22 +1,14 @@
 import { supabase } from '@/integrations/supabase/client';
 
-const getSuperAdminAllowlist = () => {
-  return (import.meta.env.VITE_SUPER_ADMIN_EMAILS || import.meta.env.VITE_RESULTS_ADMIN_EMAILS || '')
-    .split(',')
-    .map((value: string) => value.trim().toLowerCase())
-    .filter(Boolean);
-};
-
 export const verifySuperAdminAccess = async (
   expectedEmail?: string,
 ): Promise<{ allowed: boolean; reason?: string }> => {
   const { data: { session } } = await supabase.auth.getSession();
   const sessionEmail = session?.user?.email?.trim().toLowerCase() || '';
   const normalizedExpectedEmail = expectedEmail?.trim().toLowerCase() || sessionEmail;
-  const superAdminAllowlist = getSuperAdminAllowlist();
 
-  if (!session || !sessionEmail || !superAdminAllowlist.includes(sessionEmail)) {
-    return { allowed: false, reason: 'Your super admin session is missing or your email is not in the super admin allowlist.' };
+  if (!session || !sessionEmail) {
+    return { allowed: false, reason: 'Your admin session is missing.' };
   }
 
   if (normalizedExpectedEmail && normalizedExpectedEmail !== sessionEmail) {
@@ -33,7 +25,7 @@ export const verifySuperAdminAccess = async (
   });
 
   if (adminTableError) {
-    console.error('Super admin table verification error:', adminTableError);
+    console.error('Admin table verification error:', adminTableError);
     return { allowed: false, reason: 'Could not verify admin table membership.' };
   }
 

@@ -22,20 +22,12 @@ const AdminDashboard = () => {
 
   useSessionTimeout();
 
-  const getAdminAllowlist = () => {
-    return (import.meta.env.VITE_ADMIN_EMAILS || '')
-      .split(',')
-      .map((value: string) => value.trim().toLowerCase())
-      .filter(Boolean);
-  };
-
   const verifyAdminAccess = async (): Promise<{ allowed: boolean; reason?: string }> => {
     const { data: { session } } = await supabase.auth.getSession();
     const email = session?.user?.email?.trim().toLowerCase() || '';
-    const adminAllowlist = getAdminAllowlist();
 
-    if (!session || !email || !adminAllowlist.includes(email)) {
-      return { allowed: false, reason: 'Your admin session is missing or your email is not in the admin allowlist.' };
+    if (!session || !email) {
+      return { allowed: false, reason: 'Your admin session is missing.' };
     }
 
     const { data: authUser, error: authUserError } = await supabase.auth.getUser();

@@ -92,7 +92,13 @@ const VotingInterface = ({ hasVoted, onVoteSubmitted }: VotingInterfaceProps) =>
       'president': 'Lead the student government and represent all students',
       'vice president': 'Support the president and lead special initiatives',
       'secretary': 'Manage communications and record keeping',
+      'general secretary': 'Manage communications and record keeping',
+      'assistant general secretary': 'Support secretariat duties and official records',
+      'financial secretary': 'Maintain financial records and support transparent reporting',
+      'public relations officer': 'Manage public communication and represent the student body',
       'treasurer': 'Oversee financial matters and budget allocation',
+      'director of welfare': 'Represent student welfare needs and support services',
+      'director of sports': 'Coordinate sports activities and student athletics',
       'senator': 'Represent student interests in academic matters'
     };
     return descriptions[position.toLowerCase()] || `Serve as ${position} for the student body`;

@@ -229,7 +229,7 @@ const VoterDashboard = () => {
             </CardHeader>
             <CardContent className="text-center space-y-4">
               <p className="text-gray-600">
-                Your voter registration is currently under review by the election committee.
+                Your voter registration is currently under review by the electoral committee.
               </p>
               <p className="text-sm text-gray-500">
                 Please check back later.
