@@ -1,12 +1,12 @@
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Users, Shield, Eye, EyeOff } from 'lucide-react';
+import { Vote, Users, Shield, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -48,7 +48,19 @@ const Index = () => {
     }
   };
 
+  const getAdminAllowlist = () => {
+    return (import.meta.env.VITE_ADMIN_EMAILS || '')
+      .split(',')
+      .map((value: string) => value.trim().toLowerCase())
+      .filter(Boolean);
+  };
+
   const verifyAdminAccess = async (email: string): Promise<{ allowed: boolean; reason?: string }> => {
+    const adminAllowlist = getAdminAllowlist();
+    if (!adminAllowlist.includes(email)) {
+      return { allowed: false, reason: 'This email is not in the admin allowlist.' };
+    }
+
     const { data: authUser, error: authUserError } = await supabase.auth.getUser();
     if (authUserError || !authUser.user?.email) {
       return { allowed: false, reason: 'Supabase Auth session could not be verified.' };
@@ -350,4 +362,5 @@ const Index = () => {
     </div>
   );
 };
+
 export default Index;
