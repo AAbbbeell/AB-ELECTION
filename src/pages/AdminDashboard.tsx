@@ -9,6 +9,7 @@ import { StatCard } from '@/components/ui/stat-card';
 import CandidateManagement from '@/components/CandidateManagement';
 import VoterManagement from '@/components/VoterManagement';
 import AuthUsersList from '@/components/AuthUsersList';
+import InviteUsers from '@/components/InviteUsers';
 import { STORAGE_KEYS, TOAST_MESSAGES } from '@/constants';
 import { supabase } from '@/integrations/supabase/client';
 import { useSessionTimeout } from '@/hooks/use-session-timeout';
@@ -162,9 +163,10 @@ const AdminDashboard = () => {
 
         {/* Main Content */}
         <Tabs defaultValue="voters" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="voters">Student Management</TabsTrigger>
             <TabsTrigger value="candidates">Candidate Management</TabsTrigger>
+            <TabsTrigger value="invite">Invite Users</TabsTrigger>
             <TabsTrigger value="auth-users">Authenticated Users</TabsTrigger>
           </TabsList>
 
@@ -174,6 +176,10 @@ const AdminDashboard = () => {
 
           <TabsContent value="candidates">
             <CandidateManagement />
+          </TabsContent>
+
+          <TabsContent value="invite">
+            <InviteUsers />
           </TabsContent>
 
           <TabsContent value="auth-users">

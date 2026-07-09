@@ -16,6 +16,7 @@ const VoterDashboard = lazy(() => import("./pages/VoterDashboard"));
 const SetPassword = lazy(() => import("./pages/SetPassword.tsx"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword.tsx"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword.tsx"));
+const InviteUsersPage = lazy(() => import("./pages/InviteUsersPage.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -40,6 +41,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/admin-dashboard" element={<AdminDashboard />} />
+              <Route path="/invite-users" element={<InviteUsersPage />} />
               <Route path="/results-login" element={<ResultsLogin />} />
               <Route path="/admin-results" element={<ResultsAnalytics />} />
               <Route path="/voter-dashboard" element={<VoterDashboard />} />
